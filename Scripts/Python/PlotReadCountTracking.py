@@ -2,9 +2,7 @@
 """
 Plot read-count retention across pipeline steps.
 
-Single stream: --summary only — one line per run coloured by quadrant.
-Two streams:   --summary + --summary2 — solid vs dashed lines, labelled by
-               --label1 / --label2 (e.g. Lambda vs pUC19).
+One line per sequencing chunk, absolute counts and retention side by side.
 """
 import argparse
 from pathlib import Path
@@ -61,9 +59,6 @@ def _add_lines(axes, df, col_names, step_labels, linestyle, label_prefix, seen,
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--summary",    required=True)
-    ap.add_argument("--summary2",   default=None)
-    ap.add_argument("--label1",     default="")
-    ap.add_argument("--label2",     default="")
     ap.add_argument("--output",     required=True)
     ap.add_argument("--title",      default="")
     ap.add_argument("--genome",     default=None,
@@ -83,17 +78,8 @@ def main():
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
     seen               = set()
-    min_frac, max_frac = _add_lines(axes, df1, cols1, labs1, "-", args.label1, seen,
+    min_frac, max_frac = _add_lines(axes, df1, cols1, labs1, "-", "", seen,
                                     drop_first=args.drop_first)
-
-    if args.summary2:
-        df2   = pd.read_csv(args.summary2, sep="\t")
-        cols2 = [c for c in df2.columns if c not in METADATA]
-        labs2 = [c.replace("_", " ").title() for c in cols2]
-        min_f2, max_f2 = _add_lines(axes, df2, cols2, labs2, "--", args.label2,
-                                     seen, drop_first=args.drop_first)
-        min_frac = min(min_frac, min_f2)
-        max_frac = max(max_frac, max_f2)
 
     axes[0].yaxis.set_major_formatter(mticker.FuncFormatter(_fmt_count))
     axes[0].set_ylabel("Read pairs")

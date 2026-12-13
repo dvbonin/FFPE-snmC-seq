@@ -18,7 +18,7 @@ option_list <- list(
   make_option("--bulk-kz", type = "character"),
   make_option("--bulk-mcc", type = "character"),
   make_option("--top-pct", type = "double", default = 1),
-  make_option("--min-coverage", type = "integer", default = 3L,
+  make_option("--min-coverage", type = "integer", default = 5L,
               help = "Reads required at the site in BOTH bulk profiles before ranking [default: %default]"),
   make_option("--output-keys", type = "character", help = "chrom,start of the selected sites")
 )

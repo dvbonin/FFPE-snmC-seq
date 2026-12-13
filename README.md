@@ -61,6 +61,26 @@ cluster labels can differ slightly between runs.
 | `SpikeIn` | Lambda and pUC19 spike-in conversion controls |
 | `UsableReads` | Read survival through the pipeline |
 
+**Panel layout variables.** `Shared/figure_style.{R,py}` read optional `SNMC_FIG_*`
+environment variables that redraw a single panel at the size and with the furniture of
+its slot in the assembled figure. All are unset by default, and `RunAllFigures.sh` sets
+none of them.
+
+| Variable | Effect |
+|---|---|
+| `SNMC_FIG_W`, `SNMC_FIG_H` | canvas width and height (inches) |
+| `SNMC_FIG_NOTITLE`, `SNMC_FIG_NOSUPTITLE` | drop all titles / only the figure-level title |
+| `SNMC_FIG_TITLE` | replace the plot title |
+| `SNMC_FIG_NOLEGEND`, `SNMC_FIG_NO_LEGEND_TITLE` | drop the legend / its title |
+| `SNMC_FIG_LEGEND_POS`, `SNMC_FIG_LEGEND_NCOL`, `SNMC_FIG_LEGEND_KEY` | legend position, columns, key size (pt) |
+| `SNMC_FIG_COLLECT_GUIDES` | collect patchwork legends into one |
+| `SNMC_FIG_COLOURBAR` | colour bar size, `width,height` in pt |
+| `SNMC_FIG_NO_Y_AXIS`, `SNMC_FIG_NO_AXIS_TEXT` | drop the y axis / all tick labels |
+| `SNMC_FIG_YTEXT_ANGLE` | y tick label angle |
+| `SNMC_FIG_SHARED_XLABEL` | one shared x label for side-by-side subplots |
+| `SNMC_FIG_UNIFORM_PT` | one text size (pt) for the whole panel |
+| `SNMC_FIG_SHORT_LABELS` | abbreviated cell-type labels |
+
 ## Configuration
 
 All machine-specific paths live in `config.sh`, and the pipelines take theirs from

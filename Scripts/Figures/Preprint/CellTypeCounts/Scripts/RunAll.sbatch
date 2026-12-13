@@ -16,7 +16,7 @@ export TMPDIR="${SNMC_TMP}"
 mkdir -p "$TMPDIR"
 
 # NOTE: SLURM opens the -o/-e log file before this script runs, so
-# CellTypeCounts/Logs must already exist -- it cannot be created from in here.
+# Scripts/Figures/Preprint/Logs must already exist (RunAllFigures.sh submits from there).
 
 ROOT=${SNMC_PREPRINT}/CellTypeCounts
 SCRIPTS=${SNMC_ROOT}/Scripts/Figures/Preprint/CellTypeCounts/Scripts

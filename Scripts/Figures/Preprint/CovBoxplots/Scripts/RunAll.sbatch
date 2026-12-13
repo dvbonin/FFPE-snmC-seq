@@ -16,7 +16,7 @@ export TMPDIR="${SNMC_TMP}"
 mkdir -p "$TMPDIR"
 
 # NOTE: SLURM opens the -o/-e log file before this script runs, so
-# CovBoxplots/Logs must already exist -- it cannot be created from in here.
+# Scripts/Figures/Preprint/Logs must already exist (RunAllFigures.sh submits from there).
 #
 # Reads the well_stats copies with passes_cpg_qc filled in, which the QC directory
 # writes to QC/Data/WellStats (QC/Scripts/ApplyQCToWellStats.R).

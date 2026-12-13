@@ -3,13 +3,9 @@ library(tidyverse)
 
 
 source(file.path(Sys.getenv("SNMC_ROOT"), "Scripts/Figures/Preprint/Shared/figure_style.R"))
-# Empty-vs-single-cell read-count densities, one figure per plate group with the
-# group's plates pooled. Only wells the layout says hold 0 or 1 cells are shown;
-# no QC filtering, since the point is how well read count alone separates the two.
-#
-# The x axis is deliberately NOT shared between plate groups: the preps differ in
-# median yield by roughly 10x, so a common axis would squash the deeper one. The
-# groups are therefore comparable within a panel, not across panels.
+# Empty-vs-single-cell read-count densities, with the given plates pooled. Only
+# wells the layout says hold 0 or 1 cells are shown; no QC filtering, since the
+# point is how well read count alone separates the two.
 #
 # geom_density normalises each curve to unit area, so the two groups look equally
 # populated however different their sizes are. The n is put in the legend for

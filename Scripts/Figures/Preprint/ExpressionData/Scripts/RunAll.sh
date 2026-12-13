@@ -12,7 +12,7 @@
 # once regardless of how deeply it happened to be sequenced at that CpG.
 #
 # This is a submitter -- pure sbatch calls, no compute. Stages are chained by job
-# dependency; the two pseudobulks and later the four profiles run concurrently.
+# dependency; the four profiles run concurrently.
 
 # Sourced before `set -u`: /etc/bashrc reads an unset BASHRCSOURCED and would abort.
 source ~/.bashrc

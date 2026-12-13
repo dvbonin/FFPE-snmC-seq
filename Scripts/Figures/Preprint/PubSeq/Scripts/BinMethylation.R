@@ -17,8 +17,6 @@ library(data.table)
 option_list <- list(
   make_option("--input", type = "character", help = "Per-CpG bed.gz: chrom,start,end,beta,coverage"),
   make_option("--bin-size", type = "integer", default = 10000L),
-  make_option("--primary-only", action = "store_true", default = TRUE,
-              help = "Keep chr1-22,X,Y; drops the alt/random contigs the liftOver of the public file left behind, which the single-cell side has no coverage on anyway"),
   make_option("--output", type = "character")
 )
 opt <- parse_args(OptionParser(option_list = option_list))
@@ -27,7 +25,9 @@ d <- fread(opt$input, header = FALSE,
            col.names = c("chrom", "start", "end", "beta", "coverage"))
 n0 <- nrow(d)
 d <- d[!is.na(beta) & !is.na(coverage)]
-if (isTRUE(opt[["primary-only"]])) d <- d[chrom %in% paste0("chr", c(1:22, "X", "Y"))]
+# chr1-22,X,Y only: drops the alt/random contigs the liftOver of the public file left
+# behind, which the single-cell side has no coverage on anyway.
+d <- d[chrom %in% paste0("chr", c(1:22, "X", "Y"))]
 message("Read ", n0, " CpGs, kept ", nrow(d))
 
 d[, bin_start := floor(start / opt[["bin-size"]]) * opt[["bin-size"]]]

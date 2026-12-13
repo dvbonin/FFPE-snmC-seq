@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Plate heatmaps of per-well read counts, one PNG per read-class stream
-(Main / Alt / Lambda / pUC19), from the per-type `{type}_read_counts.csv` files
-written by CollectPlateSplit.py.
+(Main / Alt / Lambda / pUC19), from the per-stream `{sample}_{plate}_{type}_WellCounts.csv`
+files written by CollectPlateSplit.py.
 
 Each cell shows the read count and, in brackets, that count as a percentage of
 the well's total across all streams -- so the streams sum to 100% per well by
@@ -47,7 +47,7 @@ def compact(n):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--counts", nargs="+", required=True,
-                    help="One or more Name=path pairs, e.g. Main=/path/Main_read_counts.csv")
+                    help="One or more Name=path pairs, e.g. Main=/path/FirstPrep_P3_Main_WellCounts.csv")
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--prefix", required=True,
                     help="Output basename prefix, e.g. FirstPrep_P3")

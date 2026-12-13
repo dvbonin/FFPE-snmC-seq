@@ -9,11 +9,8 @@ Our assay against published single-cell methylation methods, on matched conventi
   AssayComparison_summary.tsv       medians, cell numbers and fitted slopes behind the text
 
 CpGs are strand-merged dinucleotides throughout (CountPublishedCells.py for the published
-methods; mergecg dyads in our pipeline). Reads are raw read PAIRS throughout. Our
-well_summary tables carry RawReads = 2 x read pairs (MergeRawBarcodeCounts.py), so they
-are halved here -- comparing them unhalved against SRA spots counts every one of our
-pairs twice and halves our apparent efficiency. Summaries carrying RawReadPairs are read
-directly.
+methods; mergecg dyads in our pipeline). Reads are raw read PAIRS throughout: the
+RawReadPairs column of our well_summary tables, SRA spots for the published methods.
 
 Our assay enters as QC-passed single-cell wells only (Cells == 1 & PassesQC).
 
@@ -39,7 +36,7 @@ import numpy as np
 import pandas as pd
 
 OURS = "FFPE-snmC-seq"
-# label, year, colour; ordered by median CpGs per cell
+# label, year, colour (legend order)
 METHODS = [
     ("scBS-seq",   2014, "#eb6834"),
     ("snmC-seq2",  2018, "#1baf7a"),
@@ -62,13 +59,7 @@ def load_ours(specs):
     d = pd.concat(frames, ignore_index=True)
     passed = d["PassesQC"].astype(str).str.upper() == "TRUE"
     d = d[(d["Cells"] == 1) & passed].copy()
-    if "RawReadPairs" in d:
-        d["raw_read_pairs"] = d["RawReadPairs"]
-    else:  # summaries written before RawReadPairs was added carry RawReads only
-        if (d["RawReads"] % 2).any():
-            raise SystemExit("RawReads is expected to be 2 x read pairs (even); found odd values")
-        d["raw_read_pairs"] = d["RawReads"] // 2
-    return pd.DataFrame({"cpgs": d["CpGs"].to_numpy(), "pairs": d["raw_read_pairs"].to_numpy()})
+    return pd.DataFrame({"cpgs": d["CpGs"].to_numpy(), "pairs": d["RawReadPairs"].to_numpy()})
 
 
 def load_published(path):

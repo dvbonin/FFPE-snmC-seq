@@ -5,7 +5,7 @@ import os
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--wells-tsv",  required=True, help="Main_wells.tsv or Main_read_counts.csv; well in column 1")
+    ap.add_argument("--wells-tsv",  required=True, help="{sample}_{plate}_Main_WellCounts.csv; well in column 1")
     ap.add_argument("--beds-dir",   required=True, help="directory containing {well}_MethStats.tsv (from WellMethStats.py)")
     ap.add_argument("--summary-out", required=True)
     ap.add_argument("--sentinel",    required=True)

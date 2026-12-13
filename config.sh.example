@@ -38,12 +38,12 @@
 # Recreate these from the YAMLs in Envs/ and point each variable at the resulting
 # prefix: SNMC_R = SNMC_CGI.yaml, SNMC_Bio = SNMC_Bio.yaml, SNMC_MethScan =
 # SNMC_MethScan.yaml, SNMC_Array / PQ / Liftover = SNMC_Array / SNMC_PQ / SNMC_Liftover.yaml.
-: "${SNMC_ENV_R:=/path/to/conda/envs/SNMC_R}"               # tidyverse, data.table, igraph, umap, patchwork
+: "${SNMC_ENV_R:=/path/to/conda/envs/SNMC_CGI}"             # tidyverse, data.table, igraph, umap, patchwork
 : "${SNMC_ENV_BIO:=/path/to/conda/envs/SNMC_Bio}"           # biscuit, samtools, dupsifter, fastp
 : "${SNMC_ENV_METHSCAN:=/path/to/conda/envs/SNMC_MethScan}" # MethSCAn
 : "${SNMC_ENV_ARRAY:=/path/to/conda/envs/SNMC_Array}"                                 # minfi, EPIC annotation
-: "${SNMC_ENV_PQ:=/path/to/conda/envs/PQ}"           # python: pandas, numpy, matplotlib, pyarrow
-: "${SNMC_ENV_LIFTOVER:=/path/to/conda/envs/Liftover}"
+: "${SNMC_ENV_PQ:=/path/to/conda/envs/SNMC_PQ}"        # python: pandas, numpy, matplotlib, pyarrow
+: "${SNMC_ENV_LIFTOVER:=/path/to/conda/envs/SNMC_Liftover}"
 
 # tabix is called directly by scripts that run under the python environment, which
 # does not ship htslib, so it is taken from the bioinformatics environment.
