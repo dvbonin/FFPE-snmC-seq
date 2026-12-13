@@ -28,7 +28,7 @@ option_list <- list(
   make_option("--pca", type = "character",
               help = "FirstPrep_Merged_qcpassed_pca.csv.gz from ../../QC"),
   make_option("--well-stats-dir", type = "character",
-              default = file.path(Sys.getenv("SNMC_PIPE"), "Analysis_Combined/Results/WellStats")),
+              default = file.path(Sys.getenv("SNMC_PREPRINT"), "QC/Data/WellStats")),
   make_option("--correlations-p3", type = "character"),
   make_option("--correlations-p4", type = "character"),
   make_option("--shared", type = "character",

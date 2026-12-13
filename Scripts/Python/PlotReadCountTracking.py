@@ -66,6 +66,8 @@ def main():
     ap.add_argument("--label2",     default="")
     ap.add_argument("--output",     required=True)
     ap.add_argument("--title",      default="")
+    ap.add_argument("--genome",     default=None,
+                    help="Per-chunk stats table: plot this genome's funnel (Human adds raw/trimmed)")
     ap.add_argument("--drop-first", action="store_true",
                     help="Use first column as retention baseline but exclude from x-axis")
     args = ap.parse_args()
@@ -73,6 +75,11 @@ def main():
     df1   = pd.read_csv(args.summary, sep="\t")
     cols1 = [c for c in df1.columns if c not in METADATA]
     labs1 = [c.replace("_", " ").title() for c in cols1]
+    if args.genome:
+        cols1 = (["raw", "trimmed"] if args.genome == "Human" else []) + \
+                [f"{args.genome}_{k}" for k in ("aligned", "filtered", "barcoded")]
+        labs1 = [c.split("_")[-1].title() for c in cols1]
+        df1["chunk"] = df1["chunk"].str.rsplit("_", n=1).str[-1]
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
     seen               = set()

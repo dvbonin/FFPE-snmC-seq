@@ -42,10 +42,15 @@ def main():
     fig, ax = plt.subplots(figsize=(6, 6))
     for plate, col in PLATE_COLORS.items():
         s = w[w["plate"] == plate]
-        ax.scatter(s["conversion"], s["pUC19"], s=42, color=col, alpha=args.alpha,
-                   edgecolors="none", label=DISPLAY_LABEL.get(plate, plate))
+        # an empty handle, so the legend keeps its order and full-opacity keys
+        ax.scatter([], [], s=42, color=col, label=DISPLAY_LABEL.get(plate, plate))
         print(f"{plate}: {len(s)} wells, median conversion {s.conversion.median():.4f}, "
               f"median pUC19 methylation {s['pUC19'].median():.4f}", flush=True)
+    # One plate after the other would draw P2 over the whole of P1, so the wells go
+    # down in one interleaved pass instead.
+    o = w.sample(frac=1, random_state=42)
+    ax.scatter(o["conversion"], o["pUC19"], s=42, c=o["plate"].map(PLATE_COLORS),
+               alpha=args.alpha, edgecolors="none")
 
     ax.set_xlabel("Lambda conversion  (1 - beta, all cytosines)")
     ax.set_ylabel("pUC19 methylation  (beta, CpG only)")

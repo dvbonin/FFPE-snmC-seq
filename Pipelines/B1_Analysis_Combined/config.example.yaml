@@ -1,0 +1,27 @@
+executor: slurm
+
+jobs: 300
+
+# No per-output-file metadata records (slow on Lustre; the launcher reruns by mtime only).
+drop-metadata: true
+
+use-conda: true
+conda-frontend: mamba
+conda-prefix: /path/to/this/repository/Envs/Built
+
+slurm-qos: "cpu_normal"
+
+default-resources:
+  - runtime=600
+  - mem_mb=10000
+  - slurm_partition=cpu_p
+  - tmpdir="/path/to/scratch"
+
+set-resources:
+  compute_pca:
+    runtime: 240
+    mem_mb: 40000
+
+  leiden_cluster:
+    runtime: 240
+    mem_mb: 20000

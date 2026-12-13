@@ -1,37 +1,27 @@
 library(optparse)
 library(tidyverse)
 library(data.table)
-library(umap)
 library(ggtext)
 
-# UMAP scatter coloured by Leiden cluster. The embedding is visualisation only --
-# the clustering in LeidenCluster.R never uses these coordinates. Legend shows
+# UMAP scatter (from ComputePCA.R) coloured by Leiden cluster. The embedding is
+# visualisation only -- the clustering in LeidenCluster.R never uses these coordinates. Legend shows
 # each cluster's #Empty wells out of its total; the empty-heaviest cluster is bold.
 
 option_list <- list(
-  make_option("--pca",        type = "character", help = "PCA CSV.gz from ComputePCA.R"),
+  make_option("--umap",       type = "character", help = "UMAP CSV from ComputePCA.R"),
   make_option("--clusters",   type = "character", help = "Cluster table from LeidenCluster.R"),
   make_option("--well-stats", type = "character", help = "Per-well stats CSV from BuildWellStats.R"),
   make_option("--prefix",     type = "character", help = "<sample>_<plate>"),
-  make_option("--k-neighbors", type = "integer", default = 15L),
   make_option("--output",     type = "character")
 )
 opt <- parse_args(OptionParser(option_list = option_list))
 dir.create(dirname(opt$output), recursive = TRUE, showWarnings = FALSE)
 
-pca_df   <- fread(opt$pca, data.table = FALSE)
-pc_cols  <- grep("^PC[0-9]+$", names(pca_df), value = TRUE)
-pcs      <- as.matrix(pca_df[, pc_cols])
-clusters <- fread(opt$clusters, data.table = FALSE)
-well_stats <- fread(opt[["well-stats"]], data.table = FALSE) %>%
-  select(WellPosition, CellCount, well_class)
+well_stats <- fread(opt[["well-stats"]], data.table = FALSE) %>% select(WellPosition, CellCount)
 
-set.seed(42)
-nb <- min(opt[["k-neighbors"]], nrow(pcs) - 1)
-um <- umap(pcs, n_neighbors = nb, min_dist = 0.3, metric = "euclidean")
-
-ann <- clusters %>%
-  mutate(cluster = factor(cluster), UMAP1 = um$layout[, 1], UMAP2 = um$layout[, 2]) %>%
+ann <- fread(opt$clusters, data.table = FALSE) %>%
+  mutate(cluster = factor(cluster)) %>%
+  left_join(fread(opt$umap, data.table = FALSE) %>% select(cell_id, UMAP1, UMAP2), by = "cell_id") %>%
   left_join(well_stats, by = c("well" = "WellPosition"))
 
 cluster_stats <- ann %>%

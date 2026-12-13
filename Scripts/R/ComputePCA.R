@@ -1,10 +1,10 @@
 library(optparse)
 library(tidyverse)
 library(data.table)
+library(umap)
 
-# PCA on a cells x features matrix (MethSCAn residuals or the 100kb-bin matrix).
-# Split out of LeidenCluster.R so the clustering, the UMAP plot and the
-# clustering panel all read one persisted PCA instead of recomputing their own.
+# PCA on a cells x features matrix (MethSCAn residuals), plus the UMAP of those PCs.
+# Both are persisted once so the clustering and every plot use the same embedding.
 #
 # All wells are kept: Empty, single-cell and multi-cell alike. Restricting to
 # wells with a known well_class silently dropped every multi-cell well, which is
@@ -13,13 +13,17 @@ library(data.table)
 
 option_list <- list(
   make_option("--matrix",    type = "character",
-              help = "mean_shrunken_residuals.csv.gz or mean_meth_100k.csv.gz"),
+              help = "mean_shrunken_residuals.csv.gz"),
   make_option("--min-features", type = "integer", default = 1L,
               help = "Minimum covered features per cell to include [default: %default]"),
   make_option("--n-pcs",     type = "integer", default = 30L,
               help = "Number of principal components to keep [default: %default]"),
   make_option("--pca-out",   type = "character",
-              help = "Output per-well PCA coordinates CSV.gz (cell_id, well, PC1..PCn)")
+              help = "Output per-well PCA coordinates CSV.gz (cell_id, well, PC1..PCn)"),
+  make_option("--umap-out",  type = "character",
+              help = "Output per-well UMAP coordinates CSV (cell_id, well, UMAP1, UMAP2)"),
+  make_option("--k-neighbors", type = "integer", default = 15L,
+              help = "UMAP n_neighbors [default: %default]")
 )
 opt <- parse_args(OptionParser(option_list = option_list))
 dir.create(dirname(opt[["pca-out"]]), recursive = TRUE, showWarnings = FALSE)
@@ -58,3 +62,11 @@ as_tibble(pcs, rownames = "cell_id") %>%
   mutate(well = str_extract(cell_id, "[A-P][0-9]{2}$"), .after = cell_id) %>%
   write_csv(opt[["pca-out"]])
 message("Wrote: ", opt[["pca-out"]])
+
+set.seed(42)
+um <- umap(pcs, n_neighbors = min(opt[["k-neighbors"]], nrow(pcs) - 1), min_dist = 0.3,
+           metric = "euclidean")
+tibble(cell_id = rownames(pcs), well = str_extract(rownames(pcs), "[A-P][0-9]{2}$"),
+       UMAP1 = um$layout[, 1], UMAP2 = um$layout[, 2]) %>%
+  write_csv(opt[["umap-out"]])
+message("Wrote: ", opt[["umap-out"]])

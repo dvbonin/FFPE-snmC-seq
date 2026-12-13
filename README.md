@@ -1,22 +1,23 @@
-# Spatial snmC-seq — analysis code
+# FFPE-snmC-seq — analysis code
 
 Analysis code for the manuscript "Spatially resolved single-nucleus DNA methylation profiling in FFPE tissue" (von Bonin et al.).
 
-    git clone https://github.com/dvbonin/spatial-snmC-seq
+    git clone https://github.com/dvbonin/FFPE-snmC-seq
 
-Single-nucleus methylome sequencing (snmC-seq3) of laser-capture-microdissected
-Merkel cell carcinoma and keratinocyte nuclei, from raw reads through to the
+Single-nucleus methylome sequencing of laser-capture-microdissected Merkel cell
+carcinoma and keratinocyte nuclei from FFPE tissue, from raw reads through to the
 published figures.
 
 ## What is here
 
 | Path | Contents |
 |---|---|
-| `Pipelines/B1_PP_USPrep/` | Preprocessing pipeline (Snakemake): trimming, alignment, barcode correction, deduplication, per-well demultiplexing, methylation calling. |
-| `Pipelines/B1_Analysis_Combined/` | Analysis pipeline (Snakemake): per-well statistics, MethSCAn region calling, methylation matrices, PCA, clustering. Configured for the two plates used in this paper. |
+| `Pipelines/B1_PP_USPrep/` | Preprocessing pipeline (Snakemake): trimming (fastp), one competitive bisulfite alignment against hg38 + lambda + pUC19 (biscuit), pair filter (MAPQ ≥ 40, AS ≥ 40), barcode correction and per-well split, deduplication (dupsifter), pileup, CpG beds and per-well read and methylation statistics. |
+| `Pipelines/B1_Analysis_Combined/` | Analysis pipeline (Snakemake): per-well statistics, MethSCAn region calling, methylation matrices, PCA, Leiden clustering, spike-in QC. Reads the preprocessing output. |
 | `Scripts/Python/`, `Scripts/R/` | Scripts called by the two pipelines. |
-| `Scripts/Figures/Preprint/` | One directory per figure or figure group, each with its own `RunAll` submitter. |
-| `Envs/` | Conda environment definitions (`*.yaml`) and the exact resolved package versions used (`resolved_*.txt`). |
+| `Scripts/Figures/Preprint/` | One directory per figure or figure group, each with its own `RunAll` submitter. `RunAllFigures.sh` runs them all in order. |
+| `Envs/` | Conda environments, with the exact package versions used. |
+| `config.sh.example` | All machine-specific paths. |
 
 ## Order of execution
 
@@ -25,10 +26,20 @@ gates most of them, so the order matters:
 
 1. `Pipelines/B1_PP_USPrep` — preprocessing, per plate
 2. `Pipelines/B1_Analysis_Combined` — per-well statistics and methylation matrices
-3. `Scripts/Figures/Preprint/DataPrePrep/Scripts/RunAll.sh pre-qc` — shared inputs: pooled MethSCAn matrix, gene annotations, reference CpG coordinates, bulk-plate and array data, raw read pairs per well
-4. `Scripts/Figures/Preprint/QC/Scripts/RunAll.sbatch` — the quality-control decision, written back into the per-well tables
-5. `Scripts/Figures/Preprint/DataPrePrep/Scripts/RunAll.sh post-qc` — single-cell pseudobulks, which pool only QC-passed wells, and the per-plate well summaries
-6. The remaining figure directories, in any order
+3. `Scripts/Figures/Preprint/RunAllFigures.sh` — all figures, in this order:
+   1. `DataPrePrep/Scripts/RunAll.sh pre-qc` — shared inputs: pooled MethSCAn matrix, gene annotations, reference CpG coordinates, bulk-plate and array data, raw read pairs per well
+   2. `QC/Scripts/RunAll.sbatch` — the quality-control decision
+   3. `DataPrePrep/Scripts/RunAll.sh post-qc` — single-cell pseudobulks, which pool only QC-passed wells, and the per-plate well summaries
+   4. the remaining figure directories
+
+```bash
+source config.sh
+cd Pipelines/B1_PP_USPrep && sbatch PP_FullPlate_V3_Profile.sh        # -> $SNMC_PIPE/PP_USPrep_V3
+cd Pipelines/B1_Analysis_Combined && sbatch Analysis_Profile_V3.sh    # -> $SNMC_PIPE/Analysis_Combined_V3
+cd Scripts/Figures/Preprint && sbatch RunAllFigures.sh                # -> $SNMC_PREPRINT
+```
+
+Each step starts after the previous one has finished. Figures are written as PNG and SVG.
 
 ## Figures
 
@@ -44,39 +55,63 @@ gates most of them, so the order matters:
 | `PubSeq` | Pseudobulk versus published bulk keratinocyte methylome |
 | `QC` | Quality-control panels and threshold sweeps |
 | `ReadCountHistogram` | Read counts per well |
-| `SelfCorrelation` | Pairwise agreement between cells of the same type |
 | `SpikeIn` | Lambda and pUC19 spike-in conversion controls |
 | `UsableReads` | Read survival through the pipeline |
 
 ## Configuration
 
-All machine-specific paths live in one file. Copy the template, set the values for
-your system, and source it before running anything:
+All machine-specific paths live in `config.sh`, and the pipelines take theirs from
+their config and profile files. Copy the templates, set the values for your system,
+and source `config.sh` before running anything:
 
-    cp config.sh.example config.sh
-    # edit config.sh
-    source config.sh
+```bash
+cp config.sh.example config.sh
+cp Pipelines/B1_PP_USPrep/Configs/Config_FullPlate_V3.yaml.example \
+   Pipelines/B1_PP_USPrep/Configs/Config_FullPlate_V3.yaml
+cp Pipelines/B1_PP_USPrep/Profile_V3/config.example.yaml \
+   Pipelines/B1_PP_USPrep/Profile_V3/config.yaml
+cp Pipelines/B1_Analysis_Combined/Configs/Config_Analysis_V3.yaml.example \
+   Pipelines/B1_Analysis_Combined/Configs/Config_Analysis_V3.yaml
+cp Pipelines/B1_Analysis_Combined/config.example.yaml \
+   Pipelines/B1_Analysis_Combined/config.yaml
+# edit the /path/to/... entries in all five copies
+mkdir -p Pipelines/B1_PP_USPrep/Logs Pipelines/B1_Analysis_Combined/Logs Scripts/Figures/Preprint/Logs
+source config.sh
+```
 
-It defines where the code lives, where input data is read from, where output is
-written, the reference and annotation locations, scratch space, and the conda
-environments. SLURM exports these to the jobs, so sourcing it once per shell is
-enough.
+`config.sh` defines where the code lives, where input data is read from, where output
+is written, the reference and annotation locations, scratch space, and the conda
+environments. SLURM exports these to the jobs, so sourcing it once per shell is enough.
 
-The Snakemake pipelines take their own configuration the same way:
+**Environments.** The launchers run `conda activate snakemake`; create it with
+`conda env create -f Envs/Snakemake.yaml -n snakemake`. Snakemake builds the pipeline
+environments itself. The figure scripts use prebuilt environments; create them from
+`Envs/` and point the `SNMC_ENV_*` variables in `config.sh` at them:
 
-    cp Pipelines/B1_PP_USPrep/Configs/Config_FullPlate.yaml.example \
-       Pipelines/B1_PP_USPrep/Configs/Config_FullPlate.yaml
-    cp Pipelines/B1_Analysis_Combined/Configs/Config_Analysis.yaml.example \
-       Pipelines/B1_Analysis_Combined/Configs/Config_Analysis.yaml
+| Variable | Environment file |
+|---|---|
+| `SNMC_ENV_R` | `Envs/SNMC_CGI.yaml` |
+| `SNMC_ENV_BIO` | `Envs/SNMC_Bio.yaml` |
+| `SNMC_ENV_METHSCAN` | `Envs/SNMC_MethScan.yaml` |
+| `SNMC_ENV_ARRAY` | `Envs/SNMC_Array.yaml` |
+| `SNMC_ENV_PQ` | `Envs/SNMC_PQ.yaml` |
+| `SNMC_ENV_LIFTOVER` | `Envs/SNMC_Liftover.yaml` |
 
-Nothing outside `config.sh` and those two files needs editing.
+Jobs are submitted with `sbatch`, and the `#SBATCH` lines (partition, QOS, log paths)
+are read by SLURM before any shell runs, so they are edited directly. Running under a
+different scheduler means adapting those calls. The code is published as the record of
+what produced the figures rather than as a general-purpose tool.
 
-Environments are defined in `Envs/*.yaml`; the `resolved_*.txt` files alongside
-them record the exact package versions used, should an exact rebuild be needed.
+## Input data and references
 
-Jobs are submitted with `sbatch`; running under a different scheduler means
-adapting those calls. The code is published as the record of what produced the
-figures rather than as a general-purpose tool.
+- **Raw reads** in `InDir` of the preprocessing config, named
+  `FirstPrep_S<n>_P<plate>_C<chunk>_R{1,2}.fastq.gz` (plates 3 and 4).
+- **Bisulfite indices** (biscuit): hg38 + lambda + pUC19 combined for preprocessing;
+  hg38 analysis set, lambda, pUC19 and lambda + pUC19 for the analysis. Paths are set in
+  the two pipeline configs.
+- **Figure inputs** under `$SNMC_DATA/SNMC_B1/` (bulk plate, EPIC arrays, bulk RNA-seq,
+  public keratinocyte methylome), under `$SNMC_REFS/` (GENCODE v50 annotation, hg38
+  analysis set), and `Refs/Liftover/hg19ToHg38.over.chain.gz` in the repository folder.
 
 ## Published methods in the assay comparison
 
@@ -104,4 +139,4 @@ methylome and EPIC array data cited in the manuscript.
 
 [citation, to be added once the preprint is posted]
 
-Repository: https://github.com/dvbonin/spatial-snmC-seq
+Repository: https://github.com/dvbonin/FFPE-snmC-seq

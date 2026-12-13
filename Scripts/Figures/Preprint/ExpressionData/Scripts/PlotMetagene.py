@@ -6,9 +6,11 @@ many equal-sized groups the genes are cut into (4 = quartiles, 5 = quintiles).
 
 Genes are ranked by that cell type's own bulk RNA-seq level, so the groups are
 within-panel and the two panels are NOT on a common expression scale. Worth remembering when reading Q1: the keratinocyte reference
-has only 4 samples and 20.6% of its genes sit at exactly zero counts, which fills Q1
-almost entirely with undetected genes; the Merkel reference has 8 samples and one such
-gene, so its Q1 really is "lowest expressed".
+has only 4 samples and 19.9% of its genes sit at exactly zero, which fills Q1 almost
+entirely with undetected genes; the Merkel reference has 5 samples and 43 such genes
+(0.2%), so its Q1 is "lowest expressed" rather than "undetected" -- but two of those
+five lines carry a uniform sub-threshold background that lifts otherwise silent genes
+off zero, so the bottom of its Q1 is not all real signal either.
 
 Every gene counts once per bin: the CpGs a gene has in a bin are averaged into one value
 for that gene, and the curve is the plain mean of those per-gene values across the

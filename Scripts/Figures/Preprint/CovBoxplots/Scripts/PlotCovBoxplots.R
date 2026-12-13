@@ -15,7 +15,7 @@ source(file.path(Sys.getenv("SNMC_ROOT"), "Scripts/Figures/Preprint/Shared/figur
 
 option_list <- list(
   make_option("--well-stats-dir", type = "character",
-              default = file.path(Sys.getenv("SNMC_PIPE"), "Analysis_Combined/Results/WellStats")),
+              default = file.path(Sys.getenv("SNMC_PREPRINT"), "QC/Data/WellStats")),
   make_option("--shared", type = "character",
               default = file.path(Sys.getenv("SNMC_ROOT"), "Scripts/Figures/Preprint/Shared/FirstPrepCoverage.R")),
   make_option("--output-qc-passed", type = "character"),
@@ -38,7 +38,10 @@ make_plot <- function(df, title, y_range = NULL) {
   set.seed(42)  # geom_jitter is random; fix it so the figure is reproducible
   p <- ggplot(df, aes(x = factor(CellCount), y = CpGsCovered)) +
     geom_boxplot(outlier.shape = NA, na.rm = TRUE) +
-    geom_jitter(aes(color = plate), width = 0.15, alpha = 0.6, size = 1.3, na.rm = TRUE) +
+    # Rows arrive one plate after the other, so plotting them in order buries P1
+    # entirely under P2. Draw them interleaved instead.
+    geom_jitter(aes(color = plate), data = ~ .x[sample(nrow(.x)), ],
+                width = 0.15, alpha = 0.45, size = 1.3, na.rm = TRUE) +
     geom_text(data = n_labels, aes(x = factor(CellCount), y = y_lab, label = n),
               inherit.aes = FALSE, size = 3.5) +
     # y: zero expansion when limits are supplied, so coord_cartesian's window is

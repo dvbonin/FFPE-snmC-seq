@@ -15,7 +15,7 @@ library(patchwork)
 #      (n_neighbors, resolution) combination in the sweep -- a well that
 #      consistently lands in a mostly-empty cluster is a QC-worthy well
 #      regardless of any single clustering's exact boundaries. Written as a
-#      CSV; plotted separately by PlotEmptyFractionBeeswarm.py.
+#      CSV; used by ApplyQCToWellStats.R and PlotCoverageVsEmptyFraction.py.
 #   3. The (--representative-k, --representative-resolution) combination's own
 #      UMAP embedding + cluster, exported for PlotMergedFirstPrepPanel6.R to
 #      plot on -- so panel6 shows one real clustering from the sweep rather
@@ -142,9 +142,7 @@ grid <- wrap_plots(plots[ordered], ncol = length(RES_VALUES)) +
                   subtitle = "n_neighbors (rows) x resolution (cols); colour = Leiden cluster")
 n_row <- length(K_VALUES); n_col <- length(RES_VALUES)
 ggsave(opt[["output-umap-grid"]], grid, width = 4.5 * n_col, height = 4.2 * n_row, dpi = 150)
-# SVG alongside the PNG, off unless SNMC_SVG is set in the environment. Vector output
-# is wanted only occasionally, and for dense scatters it can run to hundreds of MB.
-if (nzchar(Sys.getenv("SNMC_SVG"))) ggsave( sub("\\.png$", ".svg", opt[["output-umap-grid"]]), grid, width = 4.5 * n_col, height = 4.2 * n_row, dpi = 150, device = grDevices::svg)
+ggsave(sub("\\.png$", ".svg", opt[["output-umap-grid"]]), grid, width = 4.5 * n_col, height = 4.2 * n_row, dpi = 150, device = grDevices::svg)
 message("Wrote: ", opt[["output-umap-grid"]])
 
 # ---- Per-well mean fraction-empty-in-own-cluster across the whole sweep ----

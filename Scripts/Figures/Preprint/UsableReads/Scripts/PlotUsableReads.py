@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """
-Read-yield funnel per plate, from Results/ReadCounts/{sample}/{plate}/Main_read_counts.csv
-(one row per sequencing chunk, written by CollectReadCounts.py), summed per plate.
+Read-yield funnel per plate, from Stats/{sample}_{plate}_PerChunkStats.tsv (one row per
+sequencing chunk, written by CollectPlateSplit.py), summed per plate.
 
 Two variants, selected with --stages:
 
-  main  Sequenced / Aligned / Deduplicated, drawn as overlaid bars. The headline
-        figure. Note that the Aligned -> Deduplicated step folds in two smaller
-        losses besides duplicates -- reads whose barcode did not match the
-        whitelist, and reads whose mate did not survive the MAPQ filter -- each
-        around 1% or less.
+  main  Sequenced / Aligned and Filtered / Deduplicated, drawn as overlaid bars. The
+        headline figure. The Filtered -> Deduplicated step also folds in the reads
+        whose barcode did not match the whitelist (well under 1%).
 
   all   Every stage the pipeline records, drawn as grouped bars with each bar's
         share of the sequenced total underneath. Overlaid bars cannot work here:
@@ -32,33 +30,51 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 
 STAGE_LABELS = {
-    "raw":     "Sequenced",
-    "trimmed": "Trimmed",
-    "aligned": "Aligned",
-    "tagged":  "Barcode-assigned",
-    "paired":  "Mate-pair complete",
-    "deduped": "Deduplicated (Unique)",
+    "raw":             "Sequenced",
+    "trimmed":         "Trimmed",
+    "Human_aligned":   "Aligned",
+    "Human_filtered":  "Filtered",
+    "Human_barcoded":  "Barcode-assigned",
+    "Main_barcoded":   "Primary chromosomes",
+    "deduped":         "Deduplicated (Unique)",
 }
+# The headline figure merges alignment and filtering into one bar; the bar is the
+# MAPQ/AS-filtered count, which is what the paper calls the mapping rate.
+MAIN_LABELS = {"Human_filtered": "Aligned"}
 STAGE_SETS = {
-    "main": ["raw", "aligned", "deduped"],
-    "all":  ["raw", "trimmed", "aligned", "tagged", "paired", "deduped"],
+    "main": ["raw", "Human_filtered", "deduped"],
+    "all":  ["raw", "trimmed", "Human_aligned", "Human_filtered",
+             "Human_barcoded", "Main_barcoded", "deduped"],
 }
 MAIN_COLORS = ["#BFD7EA", "#5B9BD5", "#1F4E79"]
-ALL_COLORS = ["#DCE9F2", "#BFD7EA", "#8CB8DC", "#5B9BD5", "#31719E", "#1F4E79"]
+ALL_COLORS = ["#E7F0F7", "#DCE9F2", "#BFD7EA", "#8CB8DC", "#5B9BD5", "#31719E", "#1F4E79"]
 
 # Display-only rename on the x axis: plate 3 -> "P1", plate 4 -> "P2".
 DISPLAY_LABEL = {"P3": "P1", "P4": "P2"}
 
 
+# Everything except the final stage is counted per sequencing chunk; dedup runs
+# per well after the merge, so it has no chunk resolution and comes from its own table.
+CHUNK_STAGES = ("raw", "trimmed", "Human_aligned", "Human_filtered",
+                "Human_barcoded", "Main_barcoded")
+
+
 def plate_totals(csv_path, stages):
-    """Sum each stage over the plate's sequencing chunks. The file is tab-separated
-    despite the .csv name."""
-    totals = {s: 0 for s in stages}
+    """Sum each chunk-level stage over the plate's sequencing chunks."""
+    totals = {s: 0 for s in stages if s in CHUNK_STAGES}
     with open(csv_path) as f:
         for row in csv.DictReader(f, delimiter="\t"):
-            for s in stages:
+            for s in totals:
                 totals[s] += int(row[s])
     return totals
+
+
+def dedup_kept(tsv_path):
+    """Pairs surviving deduplication, from the per-well table's TOTAL row."""
+    with open(tsv_path) as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            if row["well"] == "TOTAL":
+                return int(row["kept"])
 
 
 def plot_overlaid(ax, plates, stages, colors):
@@ -71,7 +87,7 @@ def plot_overlaid(ax, plates, stages, colors):
     for pos, (label, totals) in zip(x, plates):
         for j, (stage, color) in enumerate(zip(stages, colors)):
             ax.bar(pos, totals[stage], width=width, color=color, zorder=j + 1,
-                   label=STAGE_LABELS[stage] if pos == x[0] else None)
+                   label=MAIN_LABELS.get(stage, STAGE_LABELS[stage]) if pos == x[0] else None)
 
         first, mid, last = (totals[s] for s in stages)
         ax.text(pos, first + max_raw * 0.015, f"{first / 1e6:.0f}M",
@@ -125,17 +141,22 @@ def plot_grouped(ax, plates, stages, colors):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--read-counts", nargs="+", required=True,
-                    help="plate_label=path/to/Main_read_counts.csv, one per plate")
+                    help="plate_label=path/to/{sample}_{plate}_PerChunkStats.tsv, one per plate")
+    ap.add_argument("--dedup", nargs="+", required=True,
+                    help="plate_label=path/to/{sample}_{plate}_Main_DupRates.tsv, one per plate")
     ap.add_argument("--stages", choices=list(STAGE_SETS), default="main")
     ap.add_argument("--title", default="Read Yield")
     ap.add_argument("--output", required=True)
     args = ap.parse_args()
 
     stages = STAGE_SETS[args.stages]
+    dedup = dict(spec.split("=", 1) for spec in args.dedup)
     plates = []
     for spec in args.read_counts:
         label, path = spec.split("=", 1)
-        plates.append((label, plate_totals(path, stages)))
+        totals = plate_totals(path, stages)
+        totals["deduped"] = dedup_kept(dedup[label])
+        plates.append((label, totals))
 
     # Width follows the plate count so the bars fill the panel; the constant
     # covers the y axis and the legend's widest entry.

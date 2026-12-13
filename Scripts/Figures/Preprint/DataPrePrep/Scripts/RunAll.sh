@@ -29,10 +29,10 @@ STAGE=${1:-}
 case "$STAGE" in pre-qc|post-qc) ;; *) echo "usage: RunAll.sh pre-qc|post-qc" >&2; exit 2;; esac
 
 S=${SNMC_ROOT}/Scripts/Figures/Preprint/DataPrePrep/Scripts
-W=${SNMC_FIGS}/Preprint/DataPrePrep
+W=${SNMC_PREPRINT}/DataPrePrep
 DS=${SNMC_DATA}/SNMC_B1
-PP=${SNMC_PIPE}/PP_USPrep_All/Workup/Beds/Main/FirstPrep
-WS=${SNMC_PIPE}/Analysis_Combined/Results/WellStats
+PP=${SNMC_USPREP}/Workup/Beds/Main/FirstPrep
+WS=${SNMC_PREPRINT}/QC/Data/WellStats   # QC'd copies; only read post-qc
 ENV=${SNMC_ENV_R}
 PQ_ENV=${SNMC_ENV_PQ}
 RSCRIPT_ARRAY=${SNMC_ENV_ARRAY}/bin/Rscript
@@ -126,7 +126,7 @@ else
   echo "== per-plate well summaries: cells, raw and deduplicated reads, CpGs, QC verdict =="
   echo "   $(subpy well_summary 4G 00:10:00 - \
     "python3 $S/BuildWellSummaryTables.py --well-stats-dir $WS --raw-reads-dir $W/Data \
-     --qc-pass ${SNMC_FIGS}/Preprint/QC/Data/FirstPrep_Merged_qc_pass.csv --out-dir $W/Data")"
+     --qc-pass ${SNMC_PREPRINT}/QC/Data/FirstPrep_Merged_qc_pass.csv --out-dir $W/Data")"
   echo
   echo "next: the figure dirs"
 fi

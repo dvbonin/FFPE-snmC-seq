@@ -21,7 +21,7 @@ mkdir -p "$TMPDIR"
 # No QC dependency: this figure shows how well read count alone separates empty
 # from single-cell wells, so it deliberately uses no QC filter.
 
-ROOT=${SNMC_FIGS}/Preprint/ReadCountHistogram
+ROOT=${SNMC_PREPRINT}/ReadCountHistogram
 SCRIPTS=${SNMC_ROOT}/Scripts/Figures/Preprint/ReadCountHistogram/Scripts
 R_ENV=${SNMC_ENV_R}
 

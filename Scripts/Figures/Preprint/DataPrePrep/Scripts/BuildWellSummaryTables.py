@@ -4,11 +4,11 @@ One summary table per FirstPrep plate: well position, cell count, raw and
 deduplicated read counts, CpG coverage, and the QC verdict.
 
 Raw reads are given both ways: RawReadPairs, and RawReads = 2 x RawReadPairs
-(every mate counted, the unit of the ReadCounts_* columns). Comparisons against
-other assays, whose published read numbers are SRA spots, must use RawReadPairs.
+(every mate counted). Comparisons against other assays, whose published read
+numbers are SRA spots, must use RawReadPairs.
 
 Reads joined on WellPosition from three sources:
-  well_stats.csv        Analysis.smk    cell count, ReadCounts_Main, CpGsCovered
+  well_stats.csv        Analysis.smk    cell count, DedupPairs_Main, CpGsCovered
   *_raw_reads.csv       CountRawBarcodes / MergeRawBarcodeCounts
   qc_pass.csv           Preprint/QC/ApplyQCToWellStats.R
 
@@ -49,7 +49,7 @@ for plate in args.plates.split(","):
             well = r["WellPosition"]
             verdict = qc.get((plate, well), "")
             w.writerow([well, r["CellCount"], *raw[well],
-                        r["ReadCounts_Main"], r["CpGsCovered"], verdict])
+                        r["DedupPairs_Main"], r["CpGsCovered"], verdict])
             n += 1
             passed += verdict == "TRUE"
     print(f"{plate}: {n} wells, {passed} pass QC -> {out}")

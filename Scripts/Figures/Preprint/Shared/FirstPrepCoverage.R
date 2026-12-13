@@ -51,5 +51,10 @@ fmt_count <- function(x) {
 
 PLATE_COLORS         <- c(P3 = "#8B7CC0", P4 = "#D9A441")
 PLATE_DISPLAY_LABELS <- c(P3 = "P1", P4 = "P2")   # display-only; data stays P3/P4
-CELLTYPE_DISPLAY     <- c(HealthyKeratinocytes = "Keratinocytes",
-                          MerkelCarcinoma = "Merkel Cell Carcinoma")
+# SNMC_FIG_SHORT_LABELS: the narrow slots in the assembled figure cannot fit the full
+# names without overprinting, so those panels are regenerated with the short forms.
+CELLTYPE_DISPLAY     <- if (nzchar(Sys.getenv("SNMC_FIG_SHORT_LABELS"))) {
+  c(HealthyKeratinocytes = "K", MerkelCarcinoma = "MCC")
+} else {
+  c(HealthyKeratinocytes = "Keratinocytes", MerkelCarcinoma = "Merkel Cell Carcinoma")
+}

@@ -13,8 +13,8 @@ set -euo pipefail
 : "${SNMC_ROOT:?source the repository config.sh first}"
 
 S=${SNMC_ROOT}/Scripts/Figures/Preprint/PubSeq/Scripts
-DPP=${SNMC_FIGS}/Preprint/DataPrePrep/Data
-W=${SNMC_FIGS}/Preprint/PubSeq
+DPP=${SNMC_PREPRINT}/DataPrePrep/Data
+W=${SNMC_PREPRINT}/PubSeq
 PUBLIC=${SNMC_DATA}/SNMC_B1/PubSeq/Keratinocyte_public.bed.gz
 ENV=${SNMC_ENV_R}
 TMP=${SNMC_TMP}

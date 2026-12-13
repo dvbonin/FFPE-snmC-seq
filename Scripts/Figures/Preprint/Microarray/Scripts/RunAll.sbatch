@@ -21,10 +21,10 @@ set -euo pipefail
 conda activate ${SNMC_ENV_R}
 
 S=${SNMC_ROOT}/Scripts/Figures/Preprint/Microarray/Scripts
-FIG=${SNMC_FIGS}/Preprint
+FIG=${SNMC_PREPRINT}
 W=$FIG/Microarray
 ARRAY=$FIG/DataPrePrep/Data/ArrayProbes_hg38.bed
-VCF=${SNMC_PIPE}/PP_USPrep_All/Workup/VCF/Main/FirstPrep
+VCF=${SNMC_USPREP}/Workup/VCF/Main/FirstPrep
 PCA=$FIG/QC/Data/FirstPrep_Merged_qcpassed_pca.csv.gz
 
 mkdir -p "$W/Data" "$W/Output"

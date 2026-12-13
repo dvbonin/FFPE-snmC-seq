@@ -28,7 +28,13 @@ opt <- parse_args(OptionParser(option_list = option_list))
 dir.create(dirname(opt$output), recursive = TRUE, showWarnings = FALSE)
 
 PREFERRED_ORDER <- c("Bulk_KZ", "Pseudobulk_KZ", "Public_KZ", "Bulk_MCC", "Pseudobulk_MCC")
-CELL_LABELS <- c(KZ = "Keratinocytes", MCC = "Merkel Cell Carcinoma")
+# SNMC_FIG_SHORT_LABELS: the heatmap's strip labels overprint at the width this panel
+# gets in the assembled figure, so that version is drawn with the short forms.
+CELL_LABELS <- if (nzchar(Sys.getenv("SNMC_FIG_SHORT_LABELS"))) {
+  c(KZ = "K", MCC = "MCC")
+} else {
+  c(KZ = "Keratinocytes", MCC = "Merkel Cell Carcinoma")
+}
 SOURCE_LABELS <- c(Bulk = "Bulk", Pseudobulk = "Pseudobulk", Public = "Public")
 
 pairs <- fread(opt$input, data.table = FALSE)

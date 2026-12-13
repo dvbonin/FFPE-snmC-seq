@@ -6,7 +6,7 @@
 #   FirstPrep_Lambda_coverage_box.png    Lambda coverage, coloured by conversion
 #   FirstPrep_pUC19_coverage_box.png     pUC19 coverage, coloured by methylation
 #
-# Inputs are the per-well spike-in VCFs (PP pipeline) and the Analysis well_stats.
+# Inputs are the per-well spike-in VCFs (PP pipeline) and the QC'd well_stats copies.
 # Independent of QC and of DataPrePrep: every well of every plate is plotted, since the
 # point is the controls across the whole plate.
 #
@@ -18,9 +18,9 @@ set -euo pipefail
 : "${SNMC_ROOT:?source the repository config.sh first}"
 
 S=${SNMC_ROOT}/Scripts/Figures/Preprint/SpikeIn/Scripts
-W=${SNMC_FIGS}/Preprint/SpikeIn
-V=${SNMC_PIPE}/PP_USPrep_All/Workup/VCF
-WS=${SNMC_PIPE}/Analysis_Combined/Results/WellStats
+W=${SNMC_PREPRINT}/SpikeIn
+V=${SNMC_USPREP}/Workup/VCF
+WS=${SNMC_PREPRINT}/QC/Data/WellStats
 PQ_ENV=${SNMC_ENV_PQ}
 TMP=${SNMC_TMP}
 TABLE=$W/Data/spikein_per_well.tsv

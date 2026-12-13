@@ -1,0 +1,36 @@
+executor: slurm
+
+jobs: 300
+
+# No per-output-file metadata records: they cost minutes per plate job on Lustre and are
+# only used for rerun triggers other than mtime, which the launcher does not use.
+drop-metadata: true
+
+
+use-conda: true
+conda-frontend: mamba
+conda-prefix: /path/to/this/repository/Envs/Built
+
+slurm-qos: "cpu_normal"
+
+default-resources:
+  - runtime=600
+  - mem_mb=4000
+  - slurm_partition=cpu_p
+  - tmpdir="/path/to/scratch"
+
+set-resources:
+  align_chunk:
+    runtime: 1440
+    mem_mb: 50000
+  split_chunk:
+    runtime: 720
+    mem_mb: 16000
+  dedup_well:
+    runtime: 120
+  pileup_well:
+    runtime: 240
+  cpg_beds_plate:
+    mem_mb: 16000
+  meth_stats_plate:
+    mem_mb: 16000

@@ -41,7 +41,7 @@ import os
 import pandas as pd
 
 SPIKES = ["Lambda", "pUC19"]
-READ_COL = {"Lambda": "ReadCounts_Lambda", "pUC19": "ReadCounts_pUC19"}
+READ_COL = {"Lambda": "DedupPairs_Lambda", "pUC19": "DedupPairs_pUC19"}
 # None means every context; see the module docstring for why the two differ.
 CONTEXT = {"Lambda": None, "pUC19": "CX=CG"}
 

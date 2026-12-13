@@ -18,13 +18,12 @@ mkdir -p "$TMPDIR"
 # NOTE: SLURM opens the -o/-e log file before this script runs, so
 # CellTypeCounts/Logs must already exist -- it cannot be created from in here.
 
-ROOT=${SNMC_FIGS}/Preprint/CellTypeCounts
+ROOT=${SNMC_PREPRINT}/CellTypeCounts
 SCRIPTS=${SNMC_ROOT}/Scripts/Figures/Preprint/CellTypeCounts/Scripts
 R_ENV=${SNMC_ENV_R}
 
-# Depends on the QC directory having written passes_cpg_qc into the well_stats
-# tables (QC/Scripts/ApplyQCToWellStats.R). Without it the column is NA and the
-# QC-passed filter matches nothing.
+# Reads the well_stats copies with passes_cpg_qc filled in, which the QC directory
+# writes to QC/Data/WellStats (QC/Scripts/ApplyQCToWellStats.R).
 
 # The y range is derived in Shared/FirstPrepCoverage.R and matches the
 # CovBoxplots QC-passed panel by construction.

@@ -22,13 +22,13 @@ pd <- annotation %>%
   pivot_longer(c(CpG, CHG, CHH), names_to = "context", values_to = "mean_meth") %>%
   mutate(context = factor(context, levels = c("CpG", "CHG", "CHH")))
 
-# Same discrete CellCount palette as the pipeline's clustering panel: 0 = red, non-zero counts
-# get a lightblue -> darkgreen gradient.
+# Same CellCount palette as PlotClusteringPanel.R: 0 = salmon, non-zero counts a light
+# blue -> dark green gradient.
 cell_count_levels <- sort(unique(pd$CellCount))
 non_zero_levels   <- cell_count_levels[cell_count_levels != 0]
-cell_count_colors <- c("0" = "red",
-                        setNames(colorRampPalette(c("lightblue", "darkgreen"))(length(non_zero_levels)),
-                                 as.character(non_zero_levels)))
+cell_count_colors <- c("0" = "#E8998D",
+                       setNames(colorRampPalette(c("#89C2D9", "#2F6B5E"))(length(non_zero_levels)),
+                                as.character(non_zero_levels)))
 
 medians <- pd %>%
   group_by(context) %>%

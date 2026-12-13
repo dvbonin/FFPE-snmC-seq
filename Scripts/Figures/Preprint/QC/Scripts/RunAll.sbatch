@@ -30,13 +30,14 @@ mkdir -p "$TMPDIR"
 
 THRESHOLD=0.1
 
-ROOT=${SNMC_FIGS}/Preprint/QC
+ROOT=${SNMC_PREPRINT}/QC
 SCRIPTS=${SNMC_ROOT}/Scripts/Figures/Preprint/QC/Scripts
 SHARED=${SNMC_ROOT}/Scripts/Figures/Preprint/Shared
 DATA="$ROOT/Data"
 OUTPUT="$ROOT/Output"
-MERGED_MATRIX=${SNMC_FIGS}/Preprint/DataPrePrep/Data/MergedFirstPrep/Matrix/mean_shrunken_residuals.csv.gz
-WELLSTATS_DIR=${SNMC_PIPE}/Analysis_Combined/Results/WellStats
+MERGED_MATRIX=${SNMC_PREPRINT}/DataPrePrep/Data/MergedFirstPrep/Matrix/mean_shrunken_residuals.csv.gz
+WELLSTATS_DIR=${SNMC_ANALYSIS}/Results/WellStats
+QC_WELLSTATS="$DATA/WellStats"   # copies with passes_cpg_qc filled; what the figures read
 PQ_PYTHON=${SNMC_ENV_PQ}/bin/python
 mkdir -p "$DATA" "$OUTPUT"
 source ~/.bashrc
@@ -57,25 +58,20 @@ Rscript "$SCRIPTS/SweepLeidenClusterUMAP.R" \
   --output-well-empty-frac-csv "$DATA/FirstPrep_Merged_well_empty_frac.csv" \
   --output-representative-embedding-csv "$DATA/FirstPrep_Merged_representative_embedding.csv"
 
-echo "=== Write the QC verdict into the well_stats tables ==="
+echo "=== Copy the well_stats tables with the QC verdict filled in ==="
 Rscript "$SCRIPTS/ApplyQCToWellStats.R" \
   --well-empty-frac-csv "$DATA/FirstPrep_Merged_well_empty_frac.csv" \
   --well-stats-p3 "$WELLSTATS_DIR/FirstPrep_P3_well_stats.csv" \
   --well-stats-p4 "$WELLSTATS_DIR/FirstPrep_P4_well_stats.csv" \
+  --out-dir "$QC_WELLSTATS" \
   --threshold "$THRESHOLD" \
   --qc-pass-out "$DATA/FirstPrep_Merged_qc_pass.csv"
-
-echo "=== FirstPrep Merged (P3+P4): per-well empty-fraction beeswarm (Python -- see project memory on the broken R Makeconf) ==="
-"$PQ_PYTHON" "$SCRIPTS/PlotEmptyFractionBeeswarm.py" \
-  --well-empty-frac-csv "$DATA/FirstPrep_Merged_well_empty_frac.csv" \
-  --n-sweeps 9 \
-  --output "$OUTPUT/FirstPrep_Merged_leiden_sweep_empty_frac_rank.png"
 
 echo "=== FirstPrep Merged (P3+P4): coverage vs own-cluster empty fraction (Python) ==="
 "$PQ_PYTHON" "$SCRIPTS/PlotCoverageVsEmptyFraction.py" \
   --well-empty-frac-csv "$DATA/FirstPrep_Merged_well_empty_frac.csv" \
-  --well-stats-p3 "$WELLSTATS_DIR/FirstPrep_P3_well_stats.csv" \
-  --well-stats-p4 "$WELLSTATS_DIR/FirstPrep_P4_well_stats.csv" \
+  --well-stats-p3 "$QC_WELLSTATS/FirstPrep_P3_well_stats.csv" \
+  --well-stats-p4 "$QC_WELLSTATS/FirstPrep_P4_well_stats.csv" \
   --threshold "$THRESHOLD" \
   --n-sweeps 9 \
   --output "$OUTPUT/FirstPrep_Merged_coverage_vs_empty_frac.png"
@@ -84,8 +80,8 @@ echo "=== FirstPrep Merged (P3+P4): panel6 UMAP ==="
 Rscript "$SCRIPTS/PlotMergedFirstPrepPanel6.R" \
   --embedding "$DATA/FirstPrep_Merged_representative_embedding.csv" \
   --well-empty-frac-csv "$DATA/FirstPrep_Merged_well_empty_frac.csv" \
-  --well-stats-p3 "$WELLSTATS_DIR/FirstPrep_P3_well_stats.csv" \
-  --well-stats-p4 "$WELLSTATS_DIR/FirstPrep_P4_well_stats.csv" \
+  --well-stats-p3 "$QC_WELLSTATS/FirstPrep_P3_well_stats.csv" \
+  --well-stats-p4 "$QC_WELLSTATS/FirstPrep_P4_well_stats.csv" \
   --threshold "$THRESHOLD" \
   --output "$OUTPUT/FirstPrep_Merged_panel6.png"
 
@@ -93,8 +89,8 @@ echo "=== QC-passed clustering: n_neighbors x min_dist sweep (QC-passed only, an
 Rscript "$SCRIPTS/SweepQCThresholdClustering.R" \
   --matrix "$MERGED_MATRIX" \
   --well-empty-frac-csv "$DATA/FirstPrep_Merged_well_empty_frac.csv" \
-  --well-stats-p3 "$WELLSTATS_DIR/FirstPrep_P3_well_stats.csv" \
-  --well-stats-p4 "$WELLSTATS_DIR/FirstPrep_P4_well_stats.csv" \
+  --well-stats-p3 "$QC_WELLSTATS/FirstPrep_P3_well_stats.csv" \
+  --well-stats-p4 "$QC_WELLSTATS/FirstPrep_P4_well_stats.csv" \
   --threshold "$THRESHOLD" \
   --output-qc-passed-grid "$OUTPUT/FirstPrep_Merged_qc_threshold_clustering_sweep_passed.png" \
   --output-all-single-grid "$OUTPUT/FirstPrep_Merged_qc_threshold_clustering_sweep_all_single.png" \

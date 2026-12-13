@@ -1,0 +1,19 @@
+# Config for PP_FullPlate_V3.smk -- plates barcoded as one full 384-well set.
+
+InDir: "/path/to/input/data/SNMC_B1/PrepUS"
+InFiles:
+  FirstPrep: [3, 4]
+
+ConfigDir: "/path/to/this/repository/Pipelines/B1_PP_USPrep/Configs"
+WorkingDir: "/path/to/this/repository"
+OutDir: "/path/to/output/SNMC_B1/PP_USPrep_V3"
+
+# hg38 + lambda + pUC19 in one index: one competitive alignment.
+Ref: "/path/to/refs/Builds/Biscuit_Hg38_LambdaPuc19_Combined/hg38_lambda_puc19.fa"
+LambdaContig: "NC_001416.1"
+pUC19Contig:  "L09137.2"
+
+# Pair filter at the split (both mates, proper pair required); the same MAPQ/AS go to pileup.
+MinMapQ: 40
+MinAS: 40
+MaxBarcodeDist: 1

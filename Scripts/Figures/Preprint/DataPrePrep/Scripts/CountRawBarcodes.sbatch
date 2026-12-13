@@ -21,7 +21,7 @@ set -euo pipefail
 # come from running the chunks concurrently.
 
 IN=${SNMC_DATA}/SNMC_B1/PrepUS
-OUT=${SNMC_FIGS}/Preprint/DataPrePrep/Data/RawBarcodeCounts
+OUT=${SNMC_PREPRINT}/DataPrePrep/Data/RawBarcodeCounts
 IGZIP=${SNMC_ENV_BIO}/bin/igzip
 mkdir -p "$OUT"
 

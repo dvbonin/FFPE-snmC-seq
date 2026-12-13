@@ -23,8 +23,8 @@ set -euo pipefail
 : "${SNMC_ROOT:?source the repository config.sh first}"
 
 S=${SNMC_ROOT}/Scripts/Figures/Preprint/AssayComparison/Scripts
-W=${SNMC_FIGS}/Preprint/AssayComparison
-WSUM=${SNMC_FIGS}/Preprint/DataPrePrep/Data
+W=${SNMC_PREPRINT}/AssayComparison
+WSUM=${SNMC_PREPRINT}/DataPrePrep/Data
 PQ_ENV=${SNMC_ENV_PQ}
 R_ENV=${SNMC_ENV_R}
 TMP=${SNMC_TMP}

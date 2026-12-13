@@ -142,9 +142,7 @@ make_grid <- function(annotation, pcs, shape_by_pass, title, output) {
                        legend.key.size = unit(1.1, "lines"))
   ggsave(output, grid, width = 4.5 * length(MD_VALUES),
          height = 4.2 * length(K_VALUES) + 0.7, dpi = 150)
-  # SVG alongside the PNG, off unless SNMC_SVG is set in the environment. Vector output
-  # is wanted only occasionally, and for dense scatters it can run to hundreds of MB.
-  if (nzchar(Sys.getenv("SNMC_SVG"))) ggsave( sub("\\.png$", ".svg", output), grid, width = 4.5 * length(MD_VALUES),
+  ggsave(sub("\\.png$", ".svg", output), grid, width = 4.5 * length(MD_VALUES),
          height = 4.2 * length(K_VALUES) + 0.7, dpi = 150, device = grDevices::svg)
   message("Wrote: ", output)
 }

@@ -39,6 +39,11 @@ ann <- fread(opt$embedding, data.table = FALSE) %>%
   left_join(empty_frac, by = "cell_id")
 message(nrow(ann), " cells")
 
+# Cells arrive one plate after the other, so the second plate would be drawn over
+# the whole of the first. Interleave them once, for every sub-panel alike.
+set.seed(42)
+ann <- ann[sample(nrow(ann)), ]
+
 # ---- Plotting ----
 cell_count_levels <- sort(union(c(0, 1, 2, 5, 10), unique(ann$CellCount)))
 non_zero_levels   <- cell_count_levels[cell_count_levels != 0]
@@ -49,7 +54,13 @@ cell_count_colors <- c("0" = "#E8998D",
 cell_type_palette <- c("#4393c3", "#d95f02", "#7570b3", "#66a61e", "#e6ab02", "#a6761d")
 cell_types <- sort(setdiff(unique(ann$CellType), NA))
 cell_type_colors <- setNames(cell_type_palette[seq_along(cell_types)], cell_types)
-CELLTYPE_DISPLAY <- c(HealthyKeratinocytes = "Keratinocytes", MerkelCarcinoma = "Merkel Cell Carcinoma")
+# SNMC_FIG_SHORT_LABELS: full names make the legend wide enough to squeeze the six UMAPs
+# into strips at the width this panel gets in the assembled figure.
+CELLTYPE_DISPLAY <- if (nzchar(Sys.getenv("SNMC_FIG_SHORT_LABELS"))) {
+  c(HealthyKeratinocytes = "K", MerkelCarcinoma = "MCC")
+} else {
+  c(HealthyKeratinocytes = "Keratinocytes", MerkelCarcinoma = "Merkel Cell Carcinoma")
+}
 cell_type_labels <- ifelse(cell_types %in% names(CELLTYPE_DISPLAY), CELLTYPE_DISPLAY[cell_types], cell_types)
 
 plate_colors <- c(P3 = "#8B7CC0", P4 = "#D9A441")
@@ -59,29 +70,29 @@ base_theme <- theme_minimal(base_size = 13, base_family = FIGURE_FONT) +
         axis.text = element_blank(), axis.ticks = element_blank())
 
 p_ct <- ggplot(ann, aes(UMAP1, UMAP2, colour = CellType)) +
-  geom_point(size = 1.8, alpha = 0.5) +
+  geom_point(size = 1.8, alpha = 0.4) +
   scale_colour_manual(values = cell_type_colors, labels = cell_type_labels, na.value = "grey70", name = "Cell Type") +
   base_theme + labs(title = "Cell Type")
 
 p_plate <- ggplot(ann, aes(UMAP1, UMAP2, colour = Plate)) +
-  geom_point(size = 1.8, alpha = 0.5) +
+  geom_point(size = 1.8, alpha = 0.4) +
   scale_colour_manual(values = plate_colors, labels = c(P3 = "P1", P4 = "P2"), name = "Plate") +
   base_theme + labs(title = "Plate")
 
 p_cc <- ggplot(ann, aes(UMAP1, UMAP2, colour = factor(CellCount, levels = cell_count_levels))) +
-  geom_point(size = 1.8, alpha = 0.5) +
+  geom_point(size = 1.8, alpha = 0.4) +
   scale_colour_manual(values = cell_count_colors, drop = FALSE, name = "Cell Count") +
   guides(colour = guide_legend(reverse = TRUE)) +
   base_theme + labs(title = "Cell Count")
 
 p_cov <- ggplot(ann, aes(UMAP1, UMAP2, colour = log10(CpGsCovered))) +
-  geom_point(size = 1.8, alpha = 0.5) +
+  geom_point(size = 1.8, alpha = 0.4) +
   scale_colour_gradientn(colours = unname(cell_count_colors), na.value = "grey70",
                          name = expression(log[10]~"CpGs")) +
   base_theme + labs(title = "Coverage")
 
 p_meanmeth <- ggplot(ann, aes(UMAP1, UMAP2, colour = MeanGlobMeth_CpG)) +
-  geom_point(size = 1.8, alpha = 0.5) +
+  geom_point(size = 1.8, alpha = 0.4) +
   scale_colour_gradientn(colours = unname(cell_count_colors), na.value = "grey70", name = "Mean Methylation") +
   base_theme + labs(title = "Mean Methylation")
 
@@ -94,7 +105,7 @@ ann <- ann %>%
 qc_colors <- c(Passed = "#2ca02c", Removed = "#d62728", "Empty/Multi" = "grey70")
 
 p_qc <- ggplot(ann, aes(UMAP1, UMAP2, colour = qc_group)) +
-  geom_point(size = 1.8, alpha = 0.5) +
+  geom_point(size = 1.8, alpha = 0.4) +
   scale_colour_manual(values = qc_colors, name = "QC") +
   base_theme + labs(title = paste0("QC Status: Single Cells (mean empty-frac < ",
                                    opt$threshold, ")"))

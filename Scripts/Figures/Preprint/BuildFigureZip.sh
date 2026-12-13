@@ -3,21 +3,15 @@
 # layout work: editable SVG for every panel, plus the PubSeq TIFF (that panel's
 # vector form runs to ~240 MB, so it ships as a print-resolution raster instead).
 #
-# The SVGs only exist if the pipelines were run with SNMC_SVG set -- see
-# Shared/figure_style.{R,py}. A missing panel aborts the script rather than
-# producing a quietly incomplete archive.
+# A missing panel aborts the script rather than producing a quietly incomplete archive.
 #
-# Usage: bash BuildFigureZip.sh [svg|pdf] [output.zip]
-#
-# PDF is the more reliable import into Illustrator (embedded TrueType Arial
-# subsets); SVG keeps text as markup. Both are editable text, neither outlines.
+# Usage: bash BuildFigureZip.sh [output.zip]
 
 set -euo pipefail
 : "${SNMC_ROOT:?source the repository config.sh first}"
 
-B=${SNMC_FIGS}/Preprint
-FMT=${1:-svg}
-OUT=${2:-$B/PreprintFigures_${FMT}.zip}
+B=${SNMC_PREPRINT}
+OUT=${1:-$B/PreprintFigures_svg.zip}
 TMP=${SNMC_TMP}
 
 PANELS=(
@@ -37,7 +31,6 @@ PANELS=(
   Microarray/Output/FirstPrep_Merged_umap_fused
   ExpressionData/Output/genebody_metagene_by_quartile
   ExpressionData/Output/promoter_metagene_by_quartile_5kb
-  ExpressionData/Output/expression_percentiles
   MarkerGenes/Output/marker_gene_violins_promoter
   MarkerGenes/Output/marker_gene_violins_body
   ReadCountHistogram/Output/ReadCountHistogram_FirstPrep
@@ -47,8 +40,8 @@ PANELS=(
 STAGE=$(mktemp -d "$TMP/figzip.XXXXXX")
 trap 'rm -rf "$STAGE"' EXIT
 
-for p in "${PANELS[@]}"; do cp "$B/$p.$FMT" "$STAGE/"; done
-# PubSeq ships as a raster in either case: ~560k points make its vector form unusable.
+for p in "${PANELS[@]}"; do cp "$B/$p.svg" "$STAGE/"; done
+# PubSeq ships as a raster: ~560k points make its vector form unusable.
 cp "$B/PubSeq/Output/SingleCell_vs_Public_10kbBins.tiff" "$STAGE/"
 
 rm -f "$OUT"

@@ -16,7 +16,7 @@ set -euo pipefail
 conda activate ${SNMC_ENV_R}
 
 S=${SNMC_ROOT}/Scripts/Figures/Preprint/CorrHeatmaps/Scripts
-W=${SNMC_FIGS}/Preprint/CorrHeatmaps
+W=${SNMC_PREPRINT}/CorrHeatmaps
 export TMPDIR=${SNMC_TMP}
 
 read -r VARIANT LA FA LB FB KEYS < <(awk -v i="$SLURM_ARRAY_TASK_ID" 'NR==i' "$W/Work/pairs_manifest.tsv")

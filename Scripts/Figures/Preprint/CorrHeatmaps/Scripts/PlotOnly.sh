@@ -6,7 +6,7 @@ source ~/.bashrc
 set -euo pipefail
 : "${SNMC_ROOT:?source the repository config.sh first}"
 S=${SNMC_ROOT}/Scripts/Figures/Preprint/CorrHeatmaps/Scripts
-W=${SNMC_FIGS}/Preprint/CorrHeatmaps
+W=${SNMC_PREPRINT}/CorrHeatmaps
 conda activate ${SNMC_ENV_R}
 Rscript "$S/PlotCorrHeatmap.R" --input "$W/Data/SiteCorrelationPairs_AllSites.csv" \
   --title "Pairwise Methylation Correlation (All Shared CpG Sites)" \

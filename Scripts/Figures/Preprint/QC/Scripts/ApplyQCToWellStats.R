@@ -2,7 +2,8 @@ library(optparse)
 library(tidyverse)
 library(data.table)
 
-# Fills passes_cpg_qc in the FirstPrep well_stats tables from this directory's QC
+# Writes copies of the FirstPrep well_stats tables (into --out-dir, same file names) with
+# passes_cpg_qc filled from this directory's QC
 # metric: a well passes if its mean fraction-empty-in-own-cluster, averaged over
 # the Leiden sweep, is below --threshold.
 #
@@ -13,22 +14,22 @@ library(data.table)
 # empty and multi-cell wells also get a verdict, which is what makes the two
 # conditions separable.
 #
-# The same table is also written out on its own (--qc-pass-out). well_stats.csv is
-# an Analysis.smk output, so a rerun of build_well_stats will reset this column to
-# NA; that standalone copy is the durable record of the decision, and re-running
-# this script restores the column.
+# The Analysis well_stats tables are only read, never changed: the figures read the
+# copies. The verdict is also written out on its own (--qc-pass-out).
 
 option_list <- list(
   make_option("--well-empty-frac-csv", type = "character",
               help = "FirstPrep_Merged_well_empty_frac.csv from SweepLeidenClusterUMAP.R"),
   make_option("--well-stats-p3", type = "character"),
   make_option("--well-stats-p4", type = "character"),
+  make_option("--out-dir", type = "character", help = "Where the QC'd well_stats copies go"),
   make_option("--threshold", type = "double", default = 0.1,
               help = "Wells with mean_empty_frac below this pass QC [default: %default]"),
   make_option("--qc-pass-out", type = "character",
               help = "Standalone copy of the QC verdict per well")
 )
 opt <- parse_args(OptionParser(option_list = option_list))
+dir.create(opt[["out-dir"]], recursive = TRUE, showWarnings = FALSE)
 
 ef <- fread(opt[["well-empty-frac-csv"]], data.table = FALSE) %>%
   mutate(passes_cpg_qc = mean_empty_frac < opt$threshold)
@@ -38,7 +39,7 @@ apply_one <- function(path, plate) {
   verdict <- ef %>% filter(Plate == plate) %>% select(well, passes_cpg_qc)
   stats$passes_cpg_qc <- NULL
   stats <- stats %>% left_join(verdict, by = c("WellPosition" = "well"))
-  write_csv(stats, path)
+  write_csv(stats, file.path(opt[["out-dir"]], basename(path)))
   message(plate, ": ", sum(stats$passes_cpg_qc, na.rm = TRUE), " / ", nrow(stats),
           " wells pass (mean_empty_frac < ", opt$threshold, "); ",
           sum(is.na(stats$passes_cpg_qc)), " unscored")

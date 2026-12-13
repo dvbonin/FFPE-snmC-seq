@@ -15,13 +15,13 @@ source(file.path(Sys.getenv("SNMC_ROOT"), "Scripts/Figures/Preprint/Shared/figur
 # populated however different their sizes are. The n is put in the legend for
 # that reason.
 #
-# ReadCounts_Main counts primary-chromosome reads only: chrM and the unplaced
+# DedupPairs_Main counts deduplicated primary-chromosome read pairs only: chrM and the unplaced
 # scaffolds are routed to a separate Alt stream at the well split. That stream
 # would add well under 0.1% here, so the axis is unaffected in practice.
 
 option_list <- list(
   make_option("--well-stats-dir", type = "character",
-              default = file.path(Sys.getenv("SNMC_PIPE"), "Analysis_Combined/Results/WellStats")),
+              default = file.path(Sys.getenv("SNMC_ANALYSIS"), "Results/WellStats")),
   make_option("--plates", type = "character",
               help = "Comma-separated <sample>_<plate> prefixes to pool, e.g. FirstPrep_P3,FirstPrep_P4"),
   make_option("--output", type = "character")
@@ -48,15 +48,15 @@ well_stats <- map_dfr(prefixes, function(prefix) {
 
 counts <- well_stats %>% count(WellType)
 print(well_stats %>% group_by(WellType) %>%
-        summarise(n = n(), min = min(ReadCounts_Main), median = median(ReadCounts_Main),
-                  max = max(ReadCounts_Main), .groups = "drop"))
+        summarise(n = n(), min = min(DedupPairs_Main), median = median(DedupPairs_Main),
+                  max = max(DedupPairs_Main), .groups = "drop"))
 
 # n folded into the legend key, since the densities themselves carry no size
 legend_labels <- counts %>%
   transmute(WellType, label = paste0(WellType, " (n = ", n, ")")) %>%
   deframe()
 
-p <- ggplot(well_stats, aes(x = ReadCounts_Main, fill = WellType, color = WellType)) +
+p <- ggplot(well_stats, aes(x = DedupPairs_Main, fill = WellType, color = WellType)) +
   geom_density(alpha = 0.4, linewidth = 0.8, na.rm = TRUE) +
   scale_x_log10(labels = fmt_count) +
   scale_fill_manual(values = WELL_TYPE_COLORS, labels = legend_labels) +
@@ -65,8 +65,8 @@ p <- ggplot(well_stats, aes(x = ReadCounts_Main, fill = WellType, color = WellTy
   theme(legend.position = "inside", legend.position.inside = c(0.98, 0.98),
         legend.justification = c("right", "top"),
         legend.background = element_rect(fill = alpha("white", 0.7), colour = NA)) +
-  labs(x = "Reads (log scale)", y = "Density", fill = NULL, color = NULL,
-       title = "Read counts - Empty vs. Single cell wells")
+  labs(x = "Deduplicated read pairs (log scale)", y = "Density", fill = NULL, color = NULL,
+       title = "Deduplicated read pairs - Empty vs. Single cell wells")
 
 save_figure( p, opt$output, width = 7, height = 5, dpi = 150)
 message("Wrote: ", opt$output, " (", nrow(well_stats), " wells from ",

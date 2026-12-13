@@ -10,7 +10,7 @@ clustering with empties, or vice versa -- are the interesting ones, and they are
 only visible in this view.
 
 Python rather than R because the shared R conda env cannot compile source
-packages (see PlotEmptyFractionBeeswarm.py for the same reason).
+packages.
 """
 import argparse
 import os

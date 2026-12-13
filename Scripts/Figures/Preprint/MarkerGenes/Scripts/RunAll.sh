@@ -7,7 +7,7 @@
 # Both region definitions were recovered by testing candidates against the surviving
 # per-cell tables of the original figure -- see PlotMarkerGeneViolins.py.
 #
-# Inputs are the per-well beds (PP pipeline), the QC verdict in the Analysis well_stats,
+# Inputs are the per-well beds (PP pipeline), the QC verdict in the QC'd well_stats copies,
 # and the gene bodies prepared by ../../DataPrePrep -- so DataPrePrep pre-qc and QC must
 # both have run first. Per-cell data cannot come from a pseudobulk, so the beds are read
 # directly, by region.
@@ -20,10 +20,10 @@ set -euo pipefail
 : "${SNMC_ROOT:?source the repository config.sh first}"
 
 S=${SNMC_ROOT}/Scripts/Figures/Preprint/MarkerGenes/Scripts
-W=${SNMC_FIGS}/Preprint/MarkerGenes
-DPP=${SNMC_FIGS}/Preprint/DataPrePrep/Data
-PP=${SNMC_PIPE}/PP_USPrep_All/Workup/Beds/Main/FirstPrep
-WS=${SNMC_PIPE}/Analysis_Combined/Results/WellStats
+W=${SNMC_PREPRINT}/MarkerGenes
+DPP=${SNMC_PREPRINT}/DataPrePrep/Data
+PP=${SNMC_USPREP}/Workup/Beds/Main/FirstPrep
+WS=${SNMC_PREPRINT}/QC/Data/WellStats
 PQ_ENV=${SNMC_ENV_PQ}
 TMP=${SNMC_TMP}
 SRC="$PP/P3=$WS/FirstPrep_P3_well_stats.csv,$PP/P4=$WS/FirstPrep_P4_well_stats.csv"

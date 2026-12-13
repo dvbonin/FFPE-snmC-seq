@@ -5,7 +5,7 @@ import os
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--wells-tsv",  required=True)
+    ap.add_argument("--wells-tsv",  required=True, help="Main_wells.tsv or Main_read_counts.csv; well in column 1")
     ap.add_argument("--beds-dir",   required=True, help="directory containing {well}_MethStats.tsv (from WellMethStats.py)")
     ap.add_argument("--summary-out", required=True)
     ap.add_argument("--sentinel",    required=True)
@@ -15,7 +15,7 @@ def main():
     with open(args.wells_tsv) as f:
         next(f)
         for line in f:
-            w = line.split("\t")[0].strip()
+            w = line.replace(";", "\t").split("\t")[0].strip()
             if w:
                 wells.append(w)
 
@@ -30,7 +30,8 @@ def main():
 
     os.makedirs(os.path.dirname(args.summary_out), exist_ok=True)
     with open(args.summary_out, "w", newline="") as out_f:
-        w_out = csv.DictWriter(out_f, fieldnames=fieldnames)
+        w_out = csv.DictWriter(out_f, fieldnames=fieldnames,
+                               delimiter="\t" if args.summary_out.endswith(".tsv") else ",")
         w_out.writeheader()
         for well in wells:
             stats_path = f"{args.beds_dir}/{well}_MethStats.tsv"

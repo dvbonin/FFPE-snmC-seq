@@ -16,10 +16,10 @@
 # used here (not just QC-passed) -- QC filtering happens downstream, after
 # the Leiden-clustering QC decision (see ../../QC).
 
-ROOT=${SNMC_FIGS}/Preprint/DataPrePrep/Data/MergedFirstPrep
+ROOT=${SNMC_PREPRINT}/DataPrePrep/Data/MergedFirstPrep
 STAGING="$ROOT/Staged"
 PREPARED="$ROOT/Prepared"
-BEDS_FP=${SNMC_PIPE}/PP_USPrep_All/Workup/Beds/Main/FirstPrep
+BEDS_FP=${SNMC_USPREP}/Workup/Beds/Main/FirstPrep
 
 source ~/.bashrc
 conda activate ${SNMC_ENV_METHSCAN}

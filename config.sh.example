@@ -28,9 +28,16 @@
 : "${SNMC_PIPE:=${SNMC_WORK}/SNMC_B1}"        # preprocessing + analysis output
 : "${SNMC_FIGS:=${SNMC_WORK}/Figures}"        # figure directories
 
+# The three trees the figure scripts read and write. The defaults match the output
+# folders the V3 launchers write (PP_FullPlate_V3_Profile.sh, Analysis_Profile_V3.sh).
+: "${SNMC_PREPRINT:=${SNMC_FIGS}/Preprint_V3}"           # figure output root
+: "${SNMC_USPREP:=${SNMC_PIPE}/PP_USPrep_V3}"            # preprocessing tree the figures read
+: "${SNMC_ANALYSIS:=${SNMC_PIPE}/Analysis_Combined_V3}"  # analysis tree the figures read
+
 # --- conda environments -------------------------------------------------------
-# Recreate these from the YAMLs in Envs/ (resolved_*.txt records the exact versions
-# used) and point each variable at the resulting prefix.
+# Recreate these from the YAMLs in Envs/ and point each variable at the resulting
+# prefix: SNMC_R = SNMC_CGI.yaml, SNMC_Bio = SNMC_Bio.yaml, SNMC_MethScan =
+# SNMC_MethScan.yaml, SNMC_Array / PQ / Liftover = SNMC_Array / SNMC_PQ / SNMC_Liftover.yaml.
 : "${SNMC_ENV_R:=/path/to/conda/envs/SNMC_R}"               # tidyverse, data.table, igraph, umap, patchwork
 : "${SNMC_ENV_BIO:=/path/to/conda/envs/SNMC_Bio}"           # biscuit, samtools, dupsifter, fastp
 : "${SNMC_ENV_METHSCAN:=/path/to/conda/envs/SNMC_MethScan}" # MethSCAn
@@ -43,6 +50,7 @@
 : "${SNMC_TABIX:=${SNMC_ENV_BIO}/bin/tabix}"
 
 export SNMC_ROOT SNMC_DATA SNMC_WORK SNMC_REFS SNMC_TMP SNMC_PIPE SNMC_FIGS \
+       SNMC_PREPRINT SNMC_USPREP SNMC_ANALYSIS \
        SNMC_ENV_R SNMC_ENV_BIO SNMC_ENV_METHSCAN SNMC_ENV_ARRAY SNMC_ENV_PQ SNMC_ENV_LIFTOVER SNMC_TABIX
 
 # NOTE: #SBATCH directives inside the RunAll scripts (log file paths) cannot use

@@ -1,42 +1,20 @@
-# Snakemake cache and metadata
+# Machine-specific copies of the *.example files
+config.sh
+Pipelines/*/config.yaml
+Pipelines/*/*/config.yaml
+Pipelines/*/Configs/Config_*.yaml
+
+# Conda environments built by Snakemake, run metadata and logs
+Envs/Built/
 .snakemake/
-*.snakemake
-
-# Conda environments
-*.yaml.lock
-*.conda
-
-# Logs and intermediate outputs
+Logs/
 *.log
 *.out
 *.err
 
-# Raw and reference data
+# Reference files (Refs/Liftover/hg19ToHg38.over.chain.gz is read from here)
 Refs/
-*.fastq
-*.fq
-*.bam
-*.bai
-*.vcf
-*.gz
-Envs/Built
 
-# System files
-.DS_Store
 __pycache__/
 *.pyc
-
-# Stuff
-Scratch/
-# Manuscript drafts
-*.docx
-*.doc
-
-# Machine-specific configuration (copy from config.sh.example)
-config.sh
-
-# Machine-specific pipeline configuration (copy from the .example files)
-Pipelines/*/Configs/Config_*.yaml
-Pipelines/*/config.yaml
-!Pipelines/*/Configs/Config_*.yaml.example
-!Pipelines/*/config.yaml.example
+.DS_Store
