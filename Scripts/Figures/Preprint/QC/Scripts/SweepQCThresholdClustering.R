@@ -78,8 +78,8 @@ run_pca <- function(annotation) {
 message("PCA (QC-passed)...")
 pcs_pass <- run_pca(annotation_pass)
 
-# Persisted so figures built on the QC-passed cells (see ../../UMAP) reuse this
-# embedding instead of recomputing their own from the 230 x ~76k matrix, which
+# Persisted so figures built on the QC-passed cells (see ../../Microarray) reuse this
+# embedding instead of recomputing their own from the cells x VMR matrix, which
 # would silently drift from the QC decision made here.
 if (!is.null(opt[["output-qc-passed-pca"]])) {
   dir.create(dirname(opt[["output-qc-passed-pca"]]), recursive = TRUE, showWarnings = FALSE)

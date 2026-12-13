@@ -4,7 +4,8 @@ Every CpG observation of every QC-passed single cell across the marker gene loci
 --upstream bp before the TSS through to the TES, as one long table.
 
 The range covers exactly what the two violin figures need: the promoter window is
-TSS +/- 2 kb and the body is the whole gene, so 2 kb upstream through the TES suffices.
+TSS-2 kb to TSS+500 bp and the body is the whole gene, so 2 kb upstream through the TES
+suffices.
 
 This is per-cell data, so it cannot come from a pseudobulk -- it is read straight out of
 the per-well beds. The loci are tiny (five genes, ~58 kb in total), so the beds are

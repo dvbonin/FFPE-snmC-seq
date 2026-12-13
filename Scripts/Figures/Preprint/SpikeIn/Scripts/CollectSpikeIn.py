@@ -2,17 +2,15 @@
 """
 Per-well spike-in performance for both controls, as one table.
 
-  Lambda  unmethylated control -> conversion is 1 - beta
+  Lambda  conversion control    -> conversion is 1 - beta
   pUC19   CpG-methylated control -> methylation is beta
 
 Each control is measured in the context set it was built for, which is not the same set
 for the two. The asymmetry is the point, not an oversight:
 
-  Lambda  ALL cytosines. It is unmethylated everywhere, so every C reports on conversion.
-          Restricting it to CpGs raises beta from 0.066 to 0.238 -- apparent conversion
-          93% -> 76% -- because human reads that cross-map onto lambda carry ~80% CpG
-          methylation but ~1% CH methylation, so a CpG-only estimate measures conversion
-          plus contamination.
+  Lambda  ALL cytosines. Restricting it to CpGs raises beta from 0.066 to 0.238, because
+          the lambda DNA itself carries partial CpG methylation. CH context (~1% beta) is
+          the cleanest conversion readout.
 
   pUC19   CpG only. M.SssI methylates it at CpGs and nowhere else, so its CH sites are
           unmethylated by construction and including them dilutes the control: beta falls

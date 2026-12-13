@@ -38,7 +38,7 @@ from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
 
-OURS = "spatial snmC-seq"
+OURS = "FFPE-snmC-seq"
 # label, year, colour; ordered by median CpGs per cell
 METHODS = [
     ("scBS-seq",   2014, "#eb6834"),

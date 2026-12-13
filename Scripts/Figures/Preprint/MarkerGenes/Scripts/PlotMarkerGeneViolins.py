@@ -10,14 +10,9 @@ Two region definitions, selected with --region:
             and only the first few hundred bases of the transcript belong to it. The
             default 2 kb / 500 bp is the common convention.
 
-The original figure used a symmetric TSS +/- 2 kb, recovered by testing candidate windows
-against its surviving per-cell tables (r = 0.94 for the promoter betas, r = 0.91 for the
-body), so numbers here will not match it exactly.
-
 A cell's value is the plain mean of its own CpG betas in the region. At single-cell
 depth that is a handful of CpGs, so a large share of the values are exactly 0 or 1 --
-the log reports how many. --min-cpgs drops the thinnest cells; it defaults to off, which
-is what the original did.
+the log reports how many. --min-cpgs drops the thinnest cells; it defaults to off.
 """
 import argparse
 import os

@@ -40,7 +40,7 @@ STAGE_LABELS = {
 }
 # The headline figure merges alignment and filtering into one bar; the bar is the
 # MAPQ/AS-filtered count, which is what the paper calls the mapping rate.
-MAIN_LABELS = {"Human_filtered": "Aligned"}
+MAIN_LABELS = {"Human_filtered": "Aligned and Filtered"}
 STAGE_SETS = {
     "main": ["raw", "Human_filtered", "deduped"],
     "all":  ["raw", "trimmed", "Human_aligned", "Human_filtered",

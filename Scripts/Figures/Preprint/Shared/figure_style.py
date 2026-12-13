@@ -7,7 +7,7 @@ Illustrator rather than arriving as glyph outlines:
 
   svg.fonttype = none text as <text> referencing the font by name, not paths
 
-Arial is installed in ~/.fonts, so it is used directly; Nimbus Sans (Helvetica metrics,
+Arial is used if installed; Nimbus Sans (Helvetica metrics,
 system-wide) and DejaVu Sans are fallbacks in case a machine lacks it.
 
 save_figure() writes the PNG for preview and the SVG for editing, the SVG via the

@@ -42,7 +42,7 @@ echo "== 2) per-cell correlation to each reference, over those sites =="
 for PLATE in P3 P4; do
   WELLS=$(zcat "$PCA" | awk -F, -v p="$PLATE" 'NR>1 && $2==p {printf "%s%s", sep, $3; sep=","}')
   echo "   $PLATE: $(echo "$WELLS" | tr ',' '\n' | wc -l) wells"
-  python "$S/ComputeMicroarrayCorrelation.py" \
+  "${SNMC_ENV_PQ}/bin/python" "$S/ComputeMicroarrayCorrelation.py" \
     --vcf-dir "$VCF/$PLATE" \
     --wells "$WELLS" \
     --topdiff-bed "$W/Data/TopDiffSites_Top1pct/TopDiffSites_array.bed.gz" \

@@ -8,9 +8,7 @@ CG comes from the merged-CpG bed (one row per dyad); CHG and CHH come from the
 pileup VCF. So n_sites for CG -- which becomes CpGsCovered downstream -- counts
 CpG dyads, not single cytosines.
 
-One `biscuit vcf2bed -t c` pass covers CG, CHG and CHH together, replacing the
-two passes (-t cg, -t ch) the old ProcessCells.py made plus the third pass the
-Analysis pipeline's ExtractMethStats.py made independently.
+One `biscuit vcf2bed -t c` pass covers CG, CHG and CHH together.
 
 The reported methylation is `mean_beta`: each covered cytosine's own
 methylation fraction M/(M+U) is computed first, then averaged over sites. That
@@ -37,7 +35,7 @@ def main():
     p.add_argument("--well",       required=True)
     p.add_argument("--vcf",        required=True)
     p.add_argument("--bed",        required=True,
-                   help="Merged-CpG bed from WellCpGBed.py -- the CG row is counted from "
+                   help="Merged-CpG bed (biscuit mergecg) -- the CG row is counted from "
                         "this rather than from the VCF, so a CpG always means a dyad and "
                         "CpGsCovered cannot drift from the bed everything else reads.")
     p.add_argument("--stats-out",  required=True)

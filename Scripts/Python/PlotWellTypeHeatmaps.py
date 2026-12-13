@@ -2,7 +2,7 @@
 """
 Plate heatmaps of per-well read counts, one PNG per read-class stream
 (Main / Alt / Lambda / pUC19), from the per-type `{type}_read_counts.csv` files
-written by MergeWellChunks.py.
+written by CollectPlateSplit.py.
 
 Each cell shows the read count and, in brackets, that count as a percentage of
 the well's total across all streams -- so the streams sum to 100% per well by
@@ -10,7 +10,7 @@ construction. All streams must therefore be passed together even though each is
 plotted separately. Reads that entered the split but were written to no well
 (no XP tag, dropped singletons, tag/contig-inconsistent pairs) carry no well
 assignment and cannot appear here; they are reported per chunk in the
-GroupReadsToCells.py summary instead.
+SplitChunk.py stats instead.
 
 Wells absent from a stream's CSV genuinely had zero reads of that class (a
 stream only lists wells it observed), so the grid is left-joined and 0-filled
@@ -79,9 +79,7 @@ def main():
         # log colour scale: Main is ~10^5 reads/well while Alt is ~10^1, so a
         # linear scale would render every stream but Main as a flat block.
         # White -> medium green, deliberately stopping short of a dark green so
-        # black cell labels stay legible across the whole range (the previous
-        # dark-ended map forced a white/black text switch that was unreadable
-        # in the mid tones).
+        # black cell labels stay legible across the whole range.
         im = ax.imshow(np.log10(mat + 1), cmap=GREENS, aspect="auto")
         cb = fig.colorbar(im, ax=ax, fraction=0.022, pad=0.015)
         cb.set_label(r"$\log_{10}$(reads + 1)", fontsize=12)

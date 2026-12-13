@@ -3,9 +3,7 @@
 #
 # The axis is derived from the data rather than hardcoded: both figures read the
 # same well_stats tables, so each computing the range itself gives the same
-# answer and they cannot drift apart. An earlier version had the range pasted as
-# literal numbers into one figure after being read off the other's rendered PNG;
-# it went stale the moment the QC definition changed.
+# answer and they cannot drift apart.
 
 FIRSTPREP_PLATES <- tibble::tribble(~sample, ~plate, "FirstPrep", "P3", "FirstPrep", "P4")
 

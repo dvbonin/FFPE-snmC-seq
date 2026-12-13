@@ -7,8 +7,8 @@
 #   FirstPrep_pUC19_coverage_box.png     pUC19 coverage, coloured by methylation
 #
 # Inputs are the per-well spike-in VCFs (PP pipeline) and the QC'd well_stats copies.
-# Independent of QC and of DataPrePrep: every well of every plate is plotted, since the
-# point is the controls across the whole plate.
+# Every well of every plate is plotted, since the point is the controls across the whole
+# plate; the QC call is carried along for reference only.
 #
 # This is a submitter -- pure sbatch calls, no compute.
 

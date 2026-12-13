@@ -4,10 +4,9 @@
 # Illustrator rather than arriving as glyph outlines. That needs specific devices:
 #
 #   svglite     writes <text> referencing the font by name. The cairo svg device
-#               always converts glyphs to paths, which is what made the earlier
-#               SVGs uneditable.
+#               always converts glyphs to paths.
 #
-# Arial is installed in ~/.fonts. FIGURE_FONT is the single place to change it.
+# Arial must be installed. FIGURE_FONT is the single place to change it.
 
 FIGURE_FONT <- "Arial"
 

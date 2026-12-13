@@ -18,7 +18,7 @@ source(file.path(Sys.getenv("SNMC_ROOT"), "Scripts/Figures/Preprint/Shared/figur
 # Cells with no value (Public exists only for keratinocytes) render grey.
 
 option_list <- list(
-  make_option("--input", type = "character", help = "Pairs CSV from BuildCorrelationMatrix.R"),
+  make_option("--input", type = "character", help = "Pairs CSV from CorrelateSitePair.R (see RunAll.sh)"),
   make_option("--title", type = "character", default = "Pairwise Methylation Correlation"),
   make_option("--value", type = "character", default = "r",
               help = "'r' (correlation) or 'n' (sites used) [default: %default]"),

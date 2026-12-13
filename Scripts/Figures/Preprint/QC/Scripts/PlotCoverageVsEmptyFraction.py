@@ -8,9 +8,6 @@ measurement; the empty fraction is the clustering-derived one that the pass/fail
 call actually uses. Wells that disagree between them -- high coverage but
 clustering with empties, or vice versa -- are the interesting ones, and they are
 only visible in this view.
-
-Python rather than R because the shared R conda env cannot compile source
-packages.
 """
 import argparse
 import os

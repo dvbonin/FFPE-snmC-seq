@@ -38,7 +38,7 @@ option_list <- list(
   make_option("--topdiff-label", type = "character", default = "Top 1% Diff."),
   make_option("--output", type = "character"),
   make_option("--output-fused", type = "character",
-              help = "Single-panel variant with the cell-type UMAP inset bottom-right"),
+              help = "Single-panel variant with the cell-type UMAP inset top-right"),
   make_option("--fused-title", type = "character",
               default = "Methylation Similarity to Merkel vs. Keratinocyte Arrays")
 )
@@ -117,10 +117,10 @@ p_diff <- ggplot(ann, aes(UMAP1, UMAP2, colour = corr_diff)) +
 save_figure( p_ct | p_diff, opt$output, width = 14, height = 6, dpi = 150)
 message("Wrote: ", opt$output)
 
-# ---- Fused variant: one correlation panel, cell types inset bottom-right ----
+# ---- Fused variant: one correlation panel, cell types inset top-right ----
 #
 # The same embedding as above, drawn once. The axis range is widened so the
-# bottom-right corner is empty enough to hold the inset without covering cells.
+# top-right corner is empty enough to hold the inset without covering cells.
 #
 # The inset is inset from the panel edge by the same PHYSICAL distance on both
 # axes, which is why the offset is given in cm rather than as a fraction: the

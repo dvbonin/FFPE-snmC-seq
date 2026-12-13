@@ -4,9 +4,6 @@
 #   marker_gene_violins_body.png        per-cell mean over the whole gene body
 #   marker_gene_violins_promoter.png    per-cell mean over TSS-2kb to TSS+500bp
 #
-# Both region definitions were recovered by testing candidates against the surviving
-# per-cell tables of the original figure -- see PlotMarkerGeneViolins.py.
-#
 # Inputs are the per-well beds (PP pipeline), the QC verdict in the QC'd well_stats copies,
 # and the gene bodies prepared by ../../DataPrePrep -- so DataPrePrep pre-qc and QC must
 # both have run first. Per-cell data cannot come from a pseudobulk, so the beds are read

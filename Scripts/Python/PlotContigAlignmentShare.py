@@ -7,11 +7,9 @@ hide both signals. Everything else non-primary (EBV, decoy, unplaced and
 unlocalized scaffolds) goes into a single "Other" bar; otherwise ~80 tiny bars
 swamp the plot without being individually informative.
 
-Input is the per-chunk contig_counts.tsv written by GroupReadsToCells.py, i.e.
-counted off the deduped chunk BAM that feeds the well split -- post-MAPQ-filter,
-post-barcode-correction, post-dedup. These numbers therefore reconcile with the
-per-well stream heatmaps, and are NOT comparable to `samtools idxstats` on the
-raw alignment.
+Input is the per-chunk contig_counts.tsv written by SplitChunk.py, i.e. records
+that passed the pair filter, counted before deduplication. These numbers are NOT
+comparable to `samtools idxstats` on the raw alignment.
 """
 import argparse
 from collections import defaultdict

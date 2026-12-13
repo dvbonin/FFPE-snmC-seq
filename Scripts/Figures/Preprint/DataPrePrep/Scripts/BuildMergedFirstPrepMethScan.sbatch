@@ -11,8 +11,8 @@
 # Instead of trying to reconcile two independently-called per-plate VMR sets
 # (FirstPrep P3 and P4 share only ~4.5% of VMR coordinates exactly), pool both
 # plates' single-cell beds and run MethSCAn's prepare/smooth/scan/matrix once
-# on the combined ~768 cells, so VMRs are called jointly and every cell gets a
-# real (non-imputed) value at every retained VMR. All FirstPrep wells are
+# on the combined 768 wells, so VMRs are called jointly and every cell is scored at
+# the same VMRs (missing values are median-imputed before PCA). All FirstPrep wells are
 # used here (not just QC-passed) -- QC filtering happens downstream, after
 # the Leiden-clustering QC decision (see ../../QC).
 

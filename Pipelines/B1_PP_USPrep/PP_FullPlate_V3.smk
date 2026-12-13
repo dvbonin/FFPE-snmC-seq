@@ -103,7 +103,7 @@ rule all:
 ##############################################################################################
 
 # 3' end: adapter read-through, low-quality tails, poly-G/X. 5' end: 8 bases of random
-# primer on R1, up to 12 of Adaptase tail on R2 -- both measured in Analysis/MBias.
+# primer on R1, up to 12 of Adaptase tail on R2 (from M-bias).
 rule fastp_trim:
     input:
         r1 = lambda wc: _RUN_TO_R1[wc.chunk],

@@ -11,7 +11,7 @@ set -euo pipefail
 : "${SNMC_ROOT:?source the repository config.sh first}"
 
 B=${SNMC_PREPRINT}
-OUT=${1:-$B/PreprintFigures_svg.zip}
+OUT=$(realpath -m "${1:-$B/PreprintFigures_svg.zip}")
 TMP=${SNMC_TMP}
 
 PANELS=(

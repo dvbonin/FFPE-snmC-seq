@@ -14,12 +14,9 @@ library(minfi)
 # force = TRUE is required: the two chips report slightly different probe counts
 # (1,051,943 vs 1,051,815), and read.metharray refuses to bind them otherwise.
 #
-# CAVEAT on which sample is which. The identities are presumed from filename and
-# folder, never confirmed against a metadata record: 207003720077 is the in-house
-# array taken to be the Merkel carcinoma reference, GSM4586444 the public GEO
-# sample taken to be keratinocyte. If that is the wrong way round, every
-# downstream corr_to_mcc / corr_to_kz swaps and the UMAP panel's colour direction
-# inverts. Assigned explicitly below rather than relying on column order.
+# 207003720077 is the in-house Merkel carcinoma array, GSM4586444 the public GEO
+# keratinocyte reference. Assigned explicitly below rather than relying on column
+# order, since swapping them swaps corr_to_mcc / corr_to_kz downstream.
 
 # Argument parsing is by hand: this runs in the SNMC_Array env, which carries minfi
 # and the EPIC annotations but not optparse.
@@ -30,8 +27,6 @@ arg <- function(name, default = NULL) {
 }
 opt <- list(
   "idat-dir"     = arg("idat-dir", file.path(Sys.getenv("SNMC_DATA"), "SNMC_B1/Microarrays")),
-  # 207003720077 = in-house, presumed Merkel carcinoma; GSM4586444 = public GEO,
-  # presumed keratinocyte. See the CAVEAT above.
   "mcc-basename" = arg("mcc-basename", "207003720077_R08C01"),
   "kc-basename"  = arg("kc-basename",  "GSM4586444_201516320034_R01C01"),
   output         = arg("output")

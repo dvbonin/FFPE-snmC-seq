@@ -2,8 +2,8 @@
 """
 Per-chunk raw barcode tallies -> raw reads per well, one CSV per plate.
 
-Barcodes are corrected exactly as the pipeline does it (CorrectCBCTags.py with
---max-distance 1 --drop-ambiguous --drop-unmatched), so the result is comparable
+Barcodes are corrected exactly as the pipeline does it (SplitChunk.py:
+Hamming distance <= 1, ambiguous and unmatched barcodes dropped), so the result is comparable
 to the ReadCounts_* columns rather than an exact-match undercount. All 1-mismatch
 variants of the 384 whitelist barcodes are precomputed once (384 x 8 x 4 keys);
 a variant reachable from two different wells is ambiguous and dropped.

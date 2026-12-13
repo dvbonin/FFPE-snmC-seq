@@ -5,8 +5,7 @@ library(igraph)
 
 # Leiden clustering on a cached PCA (see ComputePCA.R). Emits cluster labels
 # only -- the UMAP scatter and the per-cluster coverage boxplot are separate
-# rules, and the per-cluster pass/fail QC this rule used to apply is gone: QC is
-# decided downstream at the figure level, not here.
+# rules. QC is decided downstream at the figure level, not here.
 
 option_list <- list(
   make_option("--pca",          type = "character", help = "PCA CSV.gz from ComputePCA.R"),

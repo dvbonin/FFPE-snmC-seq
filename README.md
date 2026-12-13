@@ -1,6 +1,6 @@
 # FFPE-snmC-seq — analysis code
 
-Analysis code for the manuscript "Spatially resolved single-nucleus DNA methylation profiling in FFPE tissue" (von Bonin et al.).
+Analysis code for the manuscript "DNA methylation profiling of single microdissected nuclei from FFPE archival tissue" (von Bonin et al.).
 
     git clone https://github.com/dvbonin/FFPE-snmC-seq
 
@@ -13,10 +13,10 @@ published figures.
 | Path | Contents |
 |---|---|
 | `Pipelines/B1_PP_USPrep/` | Preprocessing pipeline (Snakemake): trimming (fastp), one competitive bisulfite alignment against hg38 + lambda + pUC19 (biscuit), pair filter (MAPQ ≥ 40, AS ≥ 40), barcode correction and per-well split, deduplication (dupsifter), pileup, CpG beds and per-well read and methylation statistics. |
-| `Pipelines/B1_Analysis_Combined/` | Analysis pipeline (Snakemake): per-well statistics, MethSCAn region calling, methylation matrices, PCA, Leiden clustering, spike-in QC. Reads the preprocessing output. |
+| `Pipelines/B1_Analysis_Combined/` | Analysis pipeline (Snakemake): per-well statistics, MethSCAn region calling, methylation matrices, PCA, Leiden clustering, spike-in QC, per plate. Reads the preprocessing output. The published PCA, Leiden clustering and UMAP are computed on both plates pooled, in `Scripts/Figures/Preprint/DataPrePrep` and `QC`. |
 | `Scripts/Python/`, `Scripts/R/` | Scripts called by the two pipelines. |
 | `Scripts/Figures/Preprint/` | One directory per figure or figure group, each with its own `RunAll` submitter. `RunAllFigures.sh` runs them all in order. |
-| `Envs/` | Conda environments, with the exact package versions used. |
+| `Envs/` | Conda environments, with the package versions used. |
 | `config.sh.example` | All machine-specific paths. |
 
 ## Order of execution
@@ -34,12 +34,15 @@ gates most of them, so the order matters:
 
 ```bash
 source config.sh
-cd Pipelines/B1_PP_USPrep && sbatch PP_FullPlate_V3_Profile.sh        # -> $SNMC_PIPE/PP_USPrep_V3
-cd Pipelines/B1_Analysis_Combined && sbatch Analysis_Profile_V3.sh    # -> $SNMC_PIPE/Analysis_Combined_V3
-cd Scripts/Figures/Preprint && sbatch RunAllFigures.sh                # -> $SNMC_PREPRINT
+(cd Pipelines/B1_PP_USPrep && sbatch PP_FullPlate_V3_Profile.sh)       # -> $SNMC_USPREP
+(cd Pipelines/B1_Analysis_Combined && sbatch Analysis_Profile_V3.sh)   # -> $SNMC_ANALYSIS
+(cd Scripts/Figures/Preprint && sbatch RunAllFigures.sh)               # -> $SNMC_PREPRINT
 ```
 
 Each step starts after the previous one has finished. Figures are written as PNG and SVG.
+
+The Leiden clustering (`igraph::cluster_leiden`) is run without a fixed seed, so
+cluster labels can differ slightly between runs.
 
 ## Figures
 
@@ -105,13 +108,14 @@ what produced the figures rather than as a general-purpose tool.
 ## Input data and references
 
 - **Raw reads** in `InDir` of the preprocessing config, named
-  `FirstPrep_S<n>_P<plate>_C<chunk>_R{1,2}.fastq.gz` (plates 3 and 4).
-- **Bisulfite indices** (biscuit): hg38 + lambda + pUC19 combined for preprocessing;
-  hg38 analysis set, lambda, pUC19 and lambda + pUC19 for the analysis. Paths are set in
-  the two pipeline configs.
+  `FirstPrep_S<n>_P<plate>_C<chunk>_R{1,2}.fastq.gz`. Internal plates 3 and 4 are
+  shown as P1 and P2 in the manuscript.
+- **Bisulfite index** (biscuit): hg38 + lambda (NC_001416.1) + pUC19 (L09137.2)
+  combined, set in the preprocessing config. The analysis pipeline reads no index.
 - **Figure inputs** under `$SNMC_DATA/SNMC_B1/` (bulk plate, EPIC arrays, bulk RNA-seq,
   public keratinocyte methylome), under `$SNMC_REFS/` (GENCODE v50 annotation, hg38
-  analysis set), and `Refs/Liftover/hg19ToHg38.over.chain.gz` in the repository folder.
+  analysis set), and `Refs/Liftover/hg19ToHg38.over.chain.gz` in the repository folder
+  (UCSC, https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz).
 
 ## Published methods in the assay comparison
 
@@ -122,7 +126,7 @@ the NeMO Archive); nothing has to be staged by hand. Per method:
 |---|---|---|
 | scBS-seq (Smallwood et al. 2014) | GSE56879 CpG reports, SRP041257 | all single cells; controls, bulk samples and the two resequenced "(deeper)" libraries excluded |
 | snmC-seq2 (Luo et al. 2018) | GSE112471 allc files, SRP136737 | every 4th sample in GSM order |
-| snmC-seq3 (Tian et al. 2023) | NeMO `Ecker_Human_Methylome_2023` allc and FASTQ | 60 cells, seeded random sample |
+| snmC-seq3 (Tian et al. 2023) | NeMO `Ecker_Human_Methylome_2023` allc and FASTQ | 60 cells, seeded random sample; 4 not downloadable from NeMO (HTTP 403), 56 used |
 | sci-MET v3 (Nichols et al. 2025) | GSE273592 NovaSeq amethyst object, ENA run counts | all 44,840 cells |
 
 CpGs are strand-merged dinucleotides and reads are raw read pairs for every method.
@@ -132,8 +136,17 @@ bound (total read pairs over cells), not as data.
 ## Data
 
 Sequencing data: [accession, to be added]. Public datasets used:
-GSE223275 and GSE107871 (bulk RNA-seq), and the published bulk keratinocyte
-methylome and EPIC array data cited in the manuscript.
+
+| Dataset | Accession |
+|---|---|
+| Bulk keratinocyte WGBS (Roadmap E058) | GSE16368 (GSM1127056, GSM1127058) |
+| Keratinocyte EPIC array reference | GSM4586444 |
+| Merkel carcinoma cell line RNA-seq | GSE223275 |
+| Keratinocyte RNA-seq | GSE107871 |
+| scBS-seq | GSE56879 |
+| snmC-seq2 | GSE112471 |
+| snmC-seq3 | GSE215353 / NeMO `Ecker_Human_Methylome_2023` |
+| sci-MET v3 | GSE273592 |
 
 ## Citation
 

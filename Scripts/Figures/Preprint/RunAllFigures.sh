@@ -14,12 +14,10 @@
 # Which preprocessing run the figures are built from is set entirely by the three
 # roots in config.sh, so a second build needs no edits here:
 #
-#   export SNMC_PREPRINT=${SNMC_FIGS}/Preprint_V2
-#   export SNMC_USPREP=${SNMC_PIPE}/PP_USPrep_V2
-#   export SNMC_ANALYSIS=${SNMC_PIPE}/Analysis_Combined_V2
+#   export SNMC_PREPRINT=${SNMC_FIGS}/Preprint
+#   export SNMC_USPREP=${SNMC_PIPE}/PP_USPrep
+#   export SNMC_ANALYSIS=${SNMC_PIPE}/Analysis_Combined
 #   sbatch RunAllFigures.sh
-#
-# S5MC is not included: Spatial5MC comes from PP_CGPrep, which these roots do not cover.
 #
 #   sbatch RunAllFigures.sh            everything
 #   sbatch RunAllFigures.sh panels     only the stages that draw panels

@@ -3,9 +3,8 @@ library(tidyverse)
 library(data.table)
 
 # Per-cluster CpG-coverage boxplot, coloured by well type. Multi-cell wells are
-# now part of the clustering, so they get their own category instead of falling
-# into an NA well_class. The plate QC threshold line is gone -- QC is no longer
-# decided in this pipeline.
+# part of the clustering and get their own category. QC is not decided in this
+# pipeline.
 
 option_list <- list(
   make_option("--clusters",   type = "character", help = "Cluster table from LeidenCluster.R"),
